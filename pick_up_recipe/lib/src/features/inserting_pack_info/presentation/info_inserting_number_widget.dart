@@ -17,6 +17,8 @@ import 'package:pick_up_recipe/src/themes/app_icons.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
+import 'pack_form_field.dart';
+
 /// Верх шкалы SCA.
 const int _scaMax = 100;
 
@@ -28,6 +30,7 @@ class NumberInput extends StatefulWidget {
     required this.minimalPercentageNumber,
     this.hintText,
     this.onEditingFinished,
+    this.highlightWhenEmpty = false,
   });
 
   final TextEditingController controller;
@@ -37,6 +40,7 @@ class NumberInput extends StatefulWidget {
   final String? hintText;
   final int minimalPercentageNumber;
   final VoidCallback? onEditingFinished;
+  final bool highlightWhenEmpty;
 
   @override
   State<NumberInput> createState() => _NumberInputState();
@@ -108,74 +112,73 @@ class _NumberInputState extends State<NumberInput> {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(widget.labelText, style: context.texts.labelSmall),
-        const SizedBox(height: AppSpacing.s1),
-        Stack(
-          children: [
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: AppRadius.medium,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: _fill),
-                    duration: AppDuration.base,
-                    curve: AppCurves.out,
-                    builder: (context, value, _) => FractionallySizedBox(
-                      widthFactor: value == 0 ? 0.0001 : value,
-                      child: ColoredBox(
-                        color: context.colors.primary.withValues(alpha: 0.25),
-                        child: const SizedBox.expand(),
+    return PackFormField(
+        label: widget.labelText,
+        controller: widget.controller,
+        highlightWhenEmpty: widget.highlightWhenEmpty,
+        builder: (border) => Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: AppRadius.medium,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: _fill),
+                        duration: AppDuration.base,
+                        curve: AppCurves.out,
+                        builder: (context, value, _) => FractionallySizedBox(
+                          widthFactor: value == 0 ? 0.0001 : value,
+                          child: ColoredBox(
+                            color:
+                                context.colors.primary.withValues(alpha: 0.25),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            TextFormField(
-              controller: widget.controller,
-              // Поле только показывает число: крутят его барабаном.
-              readOnly: true,
-              showCursor: false,
-              enableInteractiveSelection: false,
-              onTap: _pick,
-              style: context.texts.bodyMedium,
-              decoration: InputDecoration(
-                hintText: widget.hintText,
-                // Заливка лежит под полем, поэтому само поле прозрачное:
-                // иначе она была бы не видна.
-                filled: false,
-                // Оценки на пачке может и не быть — крестик возвращает поле
-                // к пустому, не открывая барабан.
-                suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: widget.controller,
-                  builder: (context, value, _) => value.text.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(AppSpacing.s3),
-                          child: AppIcon(
-                            AppIcons.uiChevronDown,
-                            size: AppSizes.icon20,
-                            color: context.colors.secondary,
-                          ),
-                        )
-                      : IconButton(
-                          onPressed: () => _set(''),
-                          tooltip: texts.clear,
-                          icon: AppIcon(
-                            AppIcons.uiClose,
-                            size: AppSizes.icon20,
-                            color: context.colors.secondary,
-                          ),
-                        ),
+                TextFormField(
+                  controller: widget.controller,
+                  // Поле только показывает число: крутят его барабаном.
+                  readOnly: true,
+                  showCursor: false,
+                  enableInteractiveSelection: false,
+                  onTap: _pick,
+                  style: context.texts.bodyMedium,
+                  decoration: InputDecoration(
+                    hintText: border == null ? widget.hintText : null,
+                    enabledBorder: border,
+                    // Заливка лежит под полем, поэтому само поле прозрачное:
+                    // иначе она была бы не видна.
+                    filled: false,
+                    // Оценки на пачке может и не быть — крестик возвращает поле
+                    // к пустому, не открывая барабан.
+                    suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: widget.controller,
+                      builder: (context, value, _) => value.text.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.all(AppSpacing.s3),
+                              child: AppIcon(
+                                AppIcons.uiChevronDown,
+                                size: AppSizes.icon20,
+                                color: context.colors.secondary,
+                              ),
+                            )
+                          : IconButton(
+                              onPressed: () => _set(''),
+                              tooltip: texts.clear,
+                              icon: AppIcon(
+                                AppIcons.uiClose,
+                                size: AppSizes.icon20,
+                                color: context.colors.secondary,
+                              ),
+                            ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
+              ],
+            ));
   }
 }

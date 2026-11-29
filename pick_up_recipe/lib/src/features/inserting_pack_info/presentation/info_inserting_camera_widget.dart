@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:pick_up_recipe/core/converters.dart';
-import 'package:pick_up_recipe/src/features/inserting_pack_info/domain/models/pack_recognition.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_layout.dart';
 import 'package:pick_up_recipe/core/logger.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
@@ -17,17 +16,12 @@ import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
 class InsertingPackInfoCameraWidget extends ConsumerStatefulWidget {
-  const InsertingPackInfoCameraWidget(
-      {super.key,
-      required this.recognition,
-      required this.reading,
-      required this.onRead,
-      required this.onReplace});
+  const InsertingPackInfoCameraWidget({
+    super.key,
+    required this.onPhotoPicked,
+  });
 
-  final PackRecognition? recognition;
-  final bool reading;
-  final VoidCallback onRead;
-  final VoidCallback onReplace;
+  final Future<void> Function(String image) onPhotoPicked;
 
   @override
   ConsumerState<InsertingPackInfoCameraWidget> createState() =>
@@ -38,17 +32,15 @@ class _InsertingPackInfoCameraWidgetState
     extends ConsumerState<InsertingPackInfoCameraWidget> {
   final ImagePicker _picker = ImagePicker();
 
-  /// Камера открыта или снимок ещё жмётся: второй раз жать нельзя.
-  bool _busy = false;
-
   Future<void> _pickImage(ImageSource source) async {
-    if (_busy || widget.reading) return;
-    setState(() => _busy = true);
+    if (!_canPick(ref.read(formNotifierProvider))) return;
 
     // Подписи берём до похода в камеру: после await контекст трогать нельзя,
     // а сообщение об ошибке нужно на том же языке, что и остальной экран.
     final texts = AppLocalizations.of(context);
     final formNotifier = ref.read(formNotifierProvider.notifier);
+    String? failure;
+    await formNotifier.startScanning();
     try {
       final image = await _picker.pickImage(
         source: source,
@@ -61,32 +53,37 @@ class _InsertingPackInfoCameraWidgetState
 
       final encoded = await convertXFileToBase64(image);
       if (!mounted) return;
-      widget.onReplace();
-      await formNotifier.updateImage(image: encoded);
-      await formNotifier.finishScanning();
+      await widget.onPhotoPicked(encoded);
     } catch (error) {
       logger.e('Снимок пачки не получился', error: error);
-      if (mounted) {
-        await formNotifier.finishScanning(error: texts.packFormPhotoFailed);
-      }
+      failure = texts.packFormPhotoFailed;
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (formNotifier.mounted) {
+        await formNotifier.finishScanning(error: failure);
+      }
     }
   }
+
+  bool _canPick(PackInfoFormState state) => !state.isBusy && !state.isSent;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(formNotifierProvider);
     final image = state.image;
     final texts = AppLocalizations.of(context);
+    final canPick = _canPick(state);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (image == null)
-          _PhotoHint(onTap: _busy ? null : () => _pickImage(ImageSource.camera))
+          _PhotoHint(
+            onTap: canPick ? () => _pickImage(ImageSource.camera) : null,
+          )
         else
           _PhotoPreview(base64Image: image),
+        const SizedBox(height: AppSpacing.s2),
+        Text(texts.packRecognitionConsent, style: context.texts.labelSmall),
         const SizedBox(height: AppSpacing.s3),
         Row(
           children: [
@@ -99,10 +96,9 @@ class _InsertingPackInfoCameraWidgetState
                 kind: image == null
                     ? AppButtonKind.primary
                     : AppButtonKind.secondary,
-                loading: _busy,
-                onPressed: _busy || widget.reading
-                    ? null
-                    : () => _pickImage(ImageSource.camera),
+                loading: state.isLoading && !state.isRecognizing,
+                onPressed:
+                    canPick ? () => _pickImage(ImageSource.camera) : null,
               ),
             ),
             const SizedBox(width: AppSpacing.s2),
@@ -110,30 +106,28 @@ class _InsertingPackInfoCameraWidgetState
               child: AppButton(
                 label: texts.packFormPhotoFromGallery,
                 kind: AppButtonKind.secondary,
-                onPressed: _busy || widget.reading
-                    ? null
-                    : () => _pickImage(ImageSource.gallery),
+                onPressed:
+                    canPick ? () => _pickImage(ImageSource.gallery) : null,
               ),
             ),
           ],
         ),
-        if (image != null) ...[
+        if (state.isRecognizing) ...[
           const SizedBox(height: AppSpacing.s3),
-          if (widget.reading)
-            Semantics(
-                liveRegion: true,
-                child: QuietSurface(
-                    child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(texts.packRecognitionLoading,
-                        style: context.texts.titleMedium),
-                    const SizedBox(height: AppSpacing.s1),
-                    Text(texts.packRecognitionLoadingNote,
-                        style: context.texts.bodySmall),
-                    const SizedBox(height: AppSpacing.s3),
-                    ExcludeSemantics(
-                        child: ClipRRect(
+          Semantics(
+            liveRegion: true,
+            child: QuietSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(texts.packRecognitionLoading,
+                      style: context.texts.titleMedium),
+                  const SizedBox(height: AppSpacing.s1),
+                  Text(texts.packRecognitionLoadingNote,
+                      style: context.texts.bodySmall),
+                  const SizedBox(height: AppSpacing.s3),
+                  ExcludeSemantics(
+                    child: ClipRRect(
                       borderRadius: AppRadius.medium,
                       child: LinearProgressIndicator(
                         value: MediaQuery.disableAnimationsOf(context)
@@ -142,46 +136,31 @@ class _InsertingPackInfoCameraWidgetState
                         color: context.colors.primary,
                         backgroundColor: context.colors.secondaryContainer,
                       ),
-                    )),
-                  ],
-                )))
-          else ...[
-            if (widget.recognition == null ||
-                widget.recognition!.status == 'error') ...[
-              AppButton(
-                  label: texts.packRecognitionAction,
-                  icon: AppIcons.uiScan,
-                  onPressed: _busy ? null : widget.onRead),
-              const SizedBox(height: AppSpacing.s1),
-              Text(texts.packRecognitionConsent,
-                  style: context.texts.labelSmall),
-            ],
-            if (widget.recognition case final result?) ...[
-              const SizedBox(height: AppSpacing.s2),
-              Semantics(
-                  liveRegion: true,
-                  child: QuietSurface(
-                      child: Text(
-                          switch (result.status) {
-                            'ok' || 'fallback_ok' => result.fields.values.any(
-                                    (v) =>
-                                        v != null &&
-                                        v != '' &&
-                                        (v is! List || v.isNotEmpty))
-                                ? texts.packRecognitionReview
-                                : texts.packRecognitionEmpty,
-                            'blocked' => texts.packRecognitionBlocked,
-                            'limit' => texts.packRecognitionLimit,
-                            'disabled' => texts.packRecognitionDisabled,
-                            _ => texts.packRecognitionError,
-                          },
-                          style: context.texts.bodyMedium))),
-              if (result.unmatched.isNotEmpty)
-                Text(
-                    '${texts.packRecognitionOther} · ${result.unmatched.join(', ')}',
-                    style: context.texts.bodySmall),
-            ],
-          ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ] else if (state.recognition case final result?) ...[
+          const SizedBox(height: AppSpacing.s3),
+          Semantics(
+            liveRegion: true,
+            child: QuietSurface(
+              child: Text(
+                switch (result.status) {
+                  'ok' || 'fallback_ok' => result.hasFormValues
+                      ? texts.packRecognitionReview
+                      : texts.packRecognitionEmpty,
+                  'blocked' => texts.packRecognitionBlocked,
+                  'limit' => texts.packRecognitionLimit,
+                  'disabled' => texts.packRecognitionDisabled,
+                  _ => texts.packRecognitionError,
+                },
+                style: context.texts.bodyMedium,
+              ),
+            ),
+          ),
         ],
         if (state.imageErrorMessage != null) ...[
           const SizedBox(height: AppSpacing.s2),

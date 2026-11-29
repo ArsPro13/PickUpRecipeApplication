@@ -6,14 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:pick_up_recipe/core/api_client.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_layout.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_surface.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
-import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/presentation/inserting_pack_info_widget.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
+
+import '../test/support/fake_label_image_picker.dart';
 
 class _PhotoAPI extends ApiClient {
   _PhotoAPI() : super(onAuthError: () async {});
@@ -36,7 +38,7 @@ class _PhotoAPI extends ApiClient {
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-  testWidgets('review the detected label and keep an uncertain score visible',
+  testWidgets('review the detected label and highlight an uncertain score',
       (tester) async {
     final api = _PhotoAPI();
     GetIt.I.registerSingleton<ApiClient>(api);
@@ -68,11 +70,12 @@ void main() {
       expect(response.statusCode, 200);
       photo = base64Encode(response.bodyBytes);
     }
-    await ProviderScope.containerOf(form)
-        .read(formNotifierProvider.notifier)
-        .updateImage(image: photo);
-    await tester.pump();
-    await tester.tap(find.text(texts.packRecognitionAction));
+    final originalPicker = ImagePickerPlatform.instance;
+    ImagePickerPlatform.instance = FakeLabelImagePicker(photo: photo);
+    addTearDown(() => ImagePickerPlatform.instance = originalPicker);
+    final camera = find.text(texts.packFormPhotoTake);
+    await tester.ensureVisible(camera);
+    await tester.tap(camera);
     await tester.pump();
     expect(find.text(texts.packRecognitionLoadingNote), findsOneWidget);
     await binding.convertFlutterSurfaceToImage();
@@ -99,9 +102,17 @@ void main() {
         200));
     await tester.pumpAndSettle();
     expect(find.text(texts.packRecognitionReview), findsOneWidget);
-    expect(find.textContaining('SCA 86.5'), findsOneWidget);
+    expect(find.textContaining('SCA 86.5'), findsNothing);
     expect(find.text('03.11.2026'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('title')));
+    final sca = find.byKey(const ValueKey('sca'));
+    final scaInput = tester.widget<InputDecorator>(find.descendant(
+      of: sca,
+      matching: find.byType(InputDecorator),
+    ));
+    expect(scaInput.decoration.enabledBorder?.borderSide.color,
+        lightTheme.colorScheme.primary);
+    expect(scaInput.decoration.hintText, isNull);
+    await tester.ensureVisible(sca);
     await tester.pumpAndSettle();
     await binding.takeScreenshot('recognition-fields');
   });

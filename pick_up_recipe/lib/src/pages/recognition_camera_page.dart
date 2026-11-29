@@ -19,24 +19,25 @@ class RecognitionCameraPage extends ConsumerStatefulWidget {
 
 class _RecognitionCameraPageState extends ConsumerState<RecognitionCameraPage> {
   @override
-  Widget build(BuildContext context) {
-    // Пачка заведена — человек уходит на главный экран, к своей полке, а не
-    // остаётся на форме, которую только что заполнил. Куда идти, решает экран,
-    // а не форма: сама форма про навигацию ничего не знает.
-    ref.listen<bool>(
-      formNotifierProvider.select((state) => state.isSent),
-      (_, isSent) {
-        if (!isSent) return;
-        // Следующим кадром: чистить состояние прямо в обработчике уведомления
-        // значит менять провайдер, пока он рассылает изменение.
+  void initState() {
+    super.initState();
+    ref.listenManual<int?>(
+      formNotifierProvider.select((state) => state.savedPackId),
+      (_, packId) {
+        if (packId == null) return;
+        // Сброс формы выполняется после уведомления об успешном сохранении.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
+          if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
           ref.read(formNotifierProvider.notifier).cleanForm();
-          context.router.navigate(const PacksRoute());
+          context.router.replace(CoffeeRoute(packId: packId));
         });
       },
+      fireImmediately: true,
     );
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return AppScreen(
       title: AppLocalizations.of(context).packFormTitle,
       body: const [InsertingPackInfoWidget()],

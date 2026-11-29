@@ -175,7 +175,7 @@ class _PacksPageState extends ConsumerState<PacksPage> {
 
 /// Карточка пачки: фото, название, обжарщик с датой и статус допитой пачки.
 ///
-/// Высота карточек одинаковая. Длинные подписи сокращаются многоточием.
+/// Высоту задаёт фото, а при крупном шрифте карточка подстраивается под текст.
 class PackCard extends StatelessWidget {
   const PackCard({
     super.key,
@@ -190,9 +190,7 @@ class PackCard extends StatelessWidget {
   /// Открытая пачка — та, с которой заваривают сейчас. Обводка акцентом.
   final bool highlighted;
 
-  /// Фото 72 при 3:4 даёт 96, плюс отступы — ровно высота карточки.
   static const double _photoWidth = AppSpacing.s18;
-  static const double _height = AppSpacing.s18 + AppSpacing.s12;
 
   @override
   Widget build(BuildContext context) {
@@ -201,52 +199,49 @@ class PackCard extends StatelessWidget {
         ? context.colors.primary
         : (done ? context.palette.border : null);
 
-    final card = SizedBox(
-      height: _height,
-      child: AppCard(
-        onTap: onTap,
-        // Допитая пачка уходит в тень, но не прячется: по ней ещё смотрят
-        // рецепты — плоская рамка вместо поднятой поверхности.
-        flat: done,
-        borderColor: border,
-        padding: const EdgeInsets.all(AppSpacing.s3),
-        child: Row(
-          children: [
-            _Photo(image: pack.packImage, roastLevel: pack.roastLevel),
-            const SizedBox(width: AppSpacing.s4),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    pack.packName,
-                    style: context.texts.bodyMedium,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSpacing.s1),
-                  Text(
-                    _subtitle(AppLocalizations.of(context)),
-                    style: context.texts.labelSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (done) ...[
-                    const SizedBox(height: AppSpacing.s2),
-                    const _FinishedTag(),
-                  ],
+    final card = AppCard(
+      onTap: onTap,
+      // Допитая пачка уходит в тень, но не прячется: по ней ещё смотрят
+      // рецепты — плоская рамка вместо поднятой поверхности.
+      flat: done,
+      borderColor: border,
+      padding: const EdgeInsets.all(AppSpacing.s3),
+      child: Row(
+        children: [
+          _Photo(image: pack.packImage, roastLevel: pack.roastLevel),
+          const SizedBox(width: AppSpacing.s4),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pack.packName,
+                  style: context.texts.bodyLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: AppSpacing.s1),
+                Text(
+                  _subtitle(AppLocalizations.of(context)),
+                  style: context.texts.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (done) ...[
+                  const SizedBox(height: AppSpacing.s2),
+                  const _FinishedTag(),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.s2),
-            AppIcon(
-              AppIcons.uiForward,
-              size: AppSizes.icon20,
-              color: context.colors.secondary,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.s2),
+          AppIcon(
+            AppIcons.uiForward,
+            size: AppSizes.icon20,
+            color: context.colors.secondary,
+          ),
+        ],
       ),
     );
 

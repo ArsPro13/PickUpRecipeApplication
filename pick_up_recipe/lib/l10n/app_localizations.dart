@@ -1966,16 +1966,10 @@ abstract class AppLocalizations {
   /// **'Укажите дату обжарки перед сохранением.'**
   String get packRecognitionChooseDate;
 
-  /// No description provided for @packRecognitionAction.
-  ///
-  /// In ru, this message translates to:
-  /// **'Заполнить по фото'**
-  String get packRecognitionAction;
-
   /// No description provided for @packRecognitionConsent.
   ///
   /// In ru, this message translates to:
-  /// **'По нажатию фото этикетки будет отправлено в RouterAI.'**
+  /// **'Фото этикетки из камеры или галереи отправляется в RouterAI для заполнения полей.'**
   String get packRecognitionConsent;
 
   /// No description provided for @packRecognitionLoading.
@@ -2023,44 +2017,8 @@ abstract class AppLocalizations {
   /// No description provided for @packRecognitionError.
   ///
   /// In ru, this message translates to:
-  /// **'Не удалось прочитать этикетку. Попробуйте ещё раз или заполните поля вручную.'**
+  /// **'Не удалось прочитать этикетку. Сделайте или выберите другое фото либо заполните поля вручную.'**
   String get packRecognitionError;
-
-  /// No description provided for @packRecognitionOther.
-  ///
-  /// In ru, this message translates to:
-  /// **'Ещё на этикетке'**
-  String get packRecognitionOther;
-
-  /// No description provided for @packRecognitionCandidate.
-  ///
-  /// In ru, this message translates to:
-  /// **'Такая пачка уже есть в каталоге?'**
-  String get packRecognitionCandidate;
-
-  /// No description provided for @packRecognitionLot.
-  ///
-  /// In ru, this message translates to:
-  /// **'Название лота'**
-  String get packRecognitionLot;
-
-  /// No description provided for @packRecognitionRoaster.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обжарщик'**
-  String get packRecognitionRoaster;
-
-  /// No description provided for @packRecognitionRoast.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обжарка'**
-  String get packRecognitionRoast;
-
-  /// No description provided for @packRecognitionWeight.
-  ///
-  /// In ru, this message translates to:
-  /// **'Вес, г'**
-  String get packRecognitionWeight;
 
   /// Подпись в пунктирной рамке над формой пачки: приглашение снять упаковку.
   ///

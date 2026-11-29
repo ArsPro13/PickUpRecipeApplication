@@ -26,6 +26,8 @@ import 'package:pick_up_recipe/src/themes/app_icons.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
+import 'pack_form_field.dart';
+
 /// Формат, в котором дата и показывается, и уезжает в запрос.
 final DateFormat packDateFormat = DateFormat('dd.MM.yyyy');
 
@@ -47,12 +49,14 @@ class DateInputField extends StatefulWidget {
     required this.controller,
     this.onEditingFinished,
     this.missingDateMessage,
+    this.highlightWhenEmpty = false,
   });
 
   final String labelText;
   final String? missingDateMessage;
   final TextEditingController controller;
   final VoidCallback? onEditingFinished;
+  final bool highlightWhenEmpty;
 
   @override
   State<DateInputField> createState() => _DateInputFieldState();
@@ -88,55 +92,59 @@ class _DateInputFieldState extends State<DateInputField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.labelText, style: context.texts.labelSmall),
-        const SizedBox(height: AppSpacing.s1),
-        TextFormField(
+        PackFormField(
+          label: widget.labelText,
           controller: widget.controller,
-          // Поле только показывает дату: набирают её барабаном. Клавиатуры
-          // здесь нет — нажатие на поле открывает шторку.
-          readOnly: true,
-          showCursor: false,
-          enableInteractiveSelection: false,
-          onTap: _pick,
-          style: context.texts.bodyMedium,
-          decoration: InputDecoration(
-            hintText: texts.packFormDateHint,
-            errorMaxLines: 2,
-            // Пустое поле — тоже ответ: тогда сервер поставит сегодняшнюю.
-            // Крестик возвращает к нему, не открывая барабан.
-            suffixIcon: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: widget.controller,
-              builder: (context, value, _) => value.text.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(AppSpacing.s3),
-                      child: AppIcon(
-                        AppIcons.uiChevronDown,
-                        size: AppSizes.icon20,
-                        color: context.colors.secondary,
+          highlightWhenEmpty: widget.highlightWhenEmpty,
+          builder: (border) => TextFormField(
+            controller: widget.controller,
+            // Поле только показывает дату: набирают её барабаном. Клавиатуры
+            // здесь нет — нажатие на поле открывает шторку.
+            readOnly: true,
+            showCursor: false,
+            enableInteractiveSelection: false,
+            onTap: _pick,
+            style: context.texts.bodyMedium,
+            decoration: InputDecoration(
+              hintText: texts.packFormDateHint,
+              enabledBorder: border,
+              errorMaxLines: 2,
+              // Пустое поле — тоже ответ: тогда сервер поставит сегодняшнюю.
+              // Крестик возвращает к нему, не открывая барабан.
+              suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: widget.controller,
+                builder: (context, value, _) => value.text.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppSpacing.s3),
+                        child: AppIcon(
+                          AppIcons.uiChevronDown,
+                          size: AppSizes.icon20,
+                          color: context.colors.secondary,
+                        ),
+                      )
+                    : IconButton(
+                        onPressed: () => _set(''),
+                        tooltip: texts.clear,
+                        icon: AppIcon(
+                          AppIcons.uiClose,
+                          size: AppSizes.icon20,
+                          color: context.colors.secondary,
+                        ),
                       ),
-                    )
-                  : IconButton(
-                      onPressed: () => _set(''),
-                      tooltip: texts.clear,
-                      icon: AppIcon(
-                        AppIcons.uiClose,
-                        size: AppSizes.icon20,
-                        color: context.colors.secondary,
-                      ),
-                    ),
+              ),
             ),
+            validator: (value) {
+              final text = value?.trim() ?? '';
+              // Пустое поле — не ошибка: дату обжарки печатают не на всякой
+              // пачке. Тогда сервер поставит сегодняшнее число. Барабан
+              // неверной даты не даст, но поле заполняют и снаружи — разбором
+              // снимка пачки.
+              if (text.isEmpty) return widget.missingDateMessage;
+              return parsePackDate(text) == null
+                  ? texts.packFormDateInvalid
+                  : null;
+            },
           ),
-          validator: (value) {
-            final text = value?.trim() ?? '';
-            // Пустое поле — не ошибка: дату обжарки печатают не на всякой
-            // пачке. Тогда сервер поставит сегодняшнее число. Барабан
-            // неверной даты не даст, но поле заполняют и снаружи — разбором
-            // снимка пачки.
-            if (text.isEmpty) return widget.missingDateMessage;
-            return parsePackDate(text) == null
-                ? texts.packFormDateInvalid
-                : null;
-          },
         ),
         const SizedBox(height: AppSpacing.s2),
         Align(

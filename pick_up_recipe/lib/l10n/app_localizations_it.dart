@@ -1152,11 +1152,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Seleziona la data di tostatura prima di salvare.';
 
   @override
-  String get packRecognitionAction => 'Compila dalla foto';
-
-  @override
   String get packRecognitionConsent =>
-      'Toccando il pulsante, la foto dell’etichetta verrà inviata a RouterAI.';
+      'La foto dell’etichetta che scatti o selezioni viene inviata a RouterAI per compilare i campi.';
 
   @override
   String get packRecognitionLoading => 'Lettura dell’etichetta…';
@@ -1186,25 +1183,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get packRecognitionError =>
-      'Impossibile leggere l’etichetta. Riprova o compila i campi a mano.';
-
-  @override
-  String get packRecognitionOther => 'Altri dati sull’etichetta';
-
-  @override
-  String get packRecognitionCandidate => 'È questo il tuo caffè?';
-
-  @override
-  String get packRecognitionLot => 'Nome del lotto';
-
-  @override
-  String get packRecognitionRoaster => 'Torrefazione';
-
-  @override
-  String get packRecognitionRoast => 'Tostatura';
-
-  @override
-  String get packRecognitionWeight => 'Peso, g';
+      'Impossibile leggere l’etichetta. Scatta o seleziona un’altra foto, oppure compila i campi a mano.';
 
   @override
   String get packFormPhotoTitle => 'Foto dell\'etichetta';

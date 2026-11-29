@@ -1170,11 +1170,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Укажите дату обжарки перед сохранением.';
 
   @override
-  String get packRecognitionAction => 'Заполнить по фото';
-
-  @override
   String get packRecognitionConsent =>
-      'По нажатию фото этикетки будет отправлено в RouterAI.';
+      'Фото этикетки из камеры или галереи отправляется в RouterAI для заполнения полей.';
 
   @override
   String get packRecognitionLoading => 'Читаем этикетку…';
@@ -1204,25 +1201,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get packRecognitionError =>
-      'Не удалось прочитать этикетку. Попробуйте ещё раз или заполните поля вручную.';
-
-  @override
-  String get packRecognitionOther => 'Ещё на этикетке';
-
-  @override
-  String get packRecognitionCandidate => 'Такая пачка уже есть в каталоге?';
-
-  @override
-  String get packRecognitionLot => 'Название лота';
-
-  @override
-  String get packRecognitionRoaster => 'Обжарщик';
-
-  @override
-  String get packRecognitionRoast => 'Обжарка';
-
-  @override
-  String get packRecognitionWeight => 'Вес, г';
+      'Не удалось прочитать этикетку. Сделайте или выберите другое фото либо заполните поля вручную.';
 
   @override
   String get packFormPhotoTitle => 'Фото этикетки';

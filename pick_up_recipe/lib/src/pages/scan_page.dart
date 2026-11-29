@@ -31,13 +31,6 @@ class ScanPage extends StatelessWidget {
           AppSpacing.s8,
         ),
         children: [
-          AppButton(
-            label: texts.packAddFromPhoto,
-            icon: AppIcons.uiCamera,
-            onPressed: () =>
-                context.router.push(const RecognitionCameraRoute()),
-          ),
-          const SizedBox(height: AppSpacing.s5),
           _CameraFrame(
             onTap: () => context.router.push(const CodeScannerRoute()),
           ),
@@ -46,6 +39,13 @@ class ScanPage extends StatelessWidget {
             texts.scanHint,
             style: context.texts.bodySmall,
             textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.s5),
+          AppButton(
+            label: texts.packAddFromPhoto,
+            icon: AppIcons.uiCamera,
+            onPressed: () =>
+                context.router.push(const RecognitionCameraRoute()),
           ),
         ],
       ),

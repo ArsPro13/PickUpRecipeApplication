@@ -15,6 +15,8 @@ import 'package:pick_up_recipe/src/general_widgets/descriptor_chip.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
+import 'pack_form_field.dart';
+
 class TextInputWithHints extends StatefulWidget {
   const TextInputWithHints({
     super.key,
@@ -26,8 +28,8 @@ class TextInputWithHints extends StatefulWidget {
     this.onEditingFinished,
     this.onHintSelected,
     this.validator,
-    this.keyboardType,
     this.colored = false,
+    this.highlightWhenEmpty = false,
   });
 
   /// Справочник значений с сервера. Пустой — поле работает как обычное.
@@ -52,7 +54,7 @@ class TextInputWithHints extends StatefulWidget {
   final VoidCallback? onHintSelected;
 
   final FormFieldValidator<String>? validator;
-  final TextInputType? keyboardType;
+  final bool highlightWhenEmpty;
 
   /// Красить подсказки по категории вкуса. Для дескрипторов — да: цвет метки
   /// в поле тот же, каким слово встанет на карточку, и это видно до нажатия.
@@ -148,18 +150,23 @@ class _TextInputWithHintsState extends State<TextInputWithHints> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.labelText, style: context.texts.labelSmall),
-        const SizedBox(height: AppSpacing.s1),
-        TextFormField(
+        PackFormField(
+          label: widget.labelText,
           controller: widget.controller,
-          focusNode: _focusNode,
-          validator: widget.validator,
-          keyboardType: widget.keyboardType,
-          textInputAction: TextInputAction.next,
-          onChanged: widget.onChanged,
-          onFieldSubmitted: (_) => widget.onEditingFinished?.call(),
-          style: context.texts.bodyMedium,
-          decoration: InputDecoration(hintText: widget.hintText),
+          highlightWhenEmpty: widget.highlightWhenEmpty,
+          builder: (border) => TextFormField(
+            controller: widget.controller,
+            focusNode: _focusNode,
+            validator: widget.validator,
+            textInputAction: TextInputAction.next,
+            onChanged: widget.onChanged,
+            onFieldSubmitted: (_) => widget.onEditingFinished?.call(),
+            style: context.texts.bodyMedium,
+            decoration: InputDecoration(
+              hintText: border == null ? widget.hintText : null,
+              enabledBorder: border,
+            ),
+          ),
         ),
         if (_matches.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.s2),

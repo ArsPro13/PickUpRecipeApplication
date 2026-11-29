@@ -11,6 +11,8 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
     implements PackInfoFormStateNotifier {
   PackInfoFormStateNotifierImpl() : super(PackInfoFormState());
 
+  int _recognitionRequest = 0;
+
   @override
   Future<void> updateForm({
     required String? country,
@@ -23,7 +25,6 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
     required String? image,
   }) async {
     state = state.copyWith(
-      isSubmitting: false,
       country: country,
       region: region,
       scaScore: scaScore,
@@ -37,11 +38,7 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
 
   @override
   Future<void> submitForm({
-    String? lotTitle,
     int? recognitionRunId,
-    String? roaster,
-    String? roastLevel,
-    int? weightGrams,
     required String country,
     required String region,
     required int scaScore,
@@ -51,6 +48,7 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
     required List<String> descriptors,
     required String? image,
   }) async {
+    if (state.isBusy || state.isSent) return;
     state = state.copyWith(isSubmitting: true);
 
     try {
@@ -66,16 +64,11 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
           packImage: image ?? '',
           recognitionRunId: recognitionRunId,
           region: region,
-          weightGrams: weightGrams,
-          roasterName: roaster,
-          roastLevel: roastLevel,
-          packName: lotTitle?.trim().isNotEmpty == true
-              ? lotTitle!.trim()
-              : packTitleFrom(
-                  country: country,
-                  region: region,
-                  variety: variety,
-                ),
+          packName: packTitleFrom(
+            country: country,
+            region: region,
+            variety: variety,
+          ),
           packProcessingMethod: processingMethod ?? [],
           packScaScore: scaScore,
           packVariety: variety,
@@ -84,22 +77,54 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
 
       logger.i('Added pack ${answer.packId}');
 
-      state = state.copyWith(isSubmitting: false, isSent: true);
+      if (mounted) {
+        state = state.copyWith(isSubmitting: false, savedPackId: answer.packId);
+      }
     } catch (e) {
-      state = state.copyWith(isSubmitting: false, errorMessage: e.toString());
+      if (mounted) {
+        state = state.copyWith(isSubmitting: false, errorMessage: e.toString());
+      }
     }
   }
 
   @override
-  void updateLabel(PackRecognition? result, Map<String, String> details) {
+  Future<void> recognizePhoto(String image) async {
+    if (state.isRecognizing || state.isSubmitting || state.isSent) return;
+    final request = ++_recognitionRequest;
     state = state.copyWith(
-        recognition: result,
-        clearRecognition: result == null,
-        labelDetails: details);
+      image: image,
+      isRecognizing: true,
+      clearRecognition: true,
+      recognizedValues: const {},
+      recognizedLists: const {},
+    );
+
+    PackRecognition result;
+    try {
+      result = await PackService().recognizeLabel(image);
+    } catch (_) {
+      result = const PackRecognition('error');
+    }
+    if (mounted && request == _recognitionRequest) {
+      state = state.copyWith(recognition: result);
+    }
+  }
+
+  @override
+  void completeRecognition({
+    required Map<String, String> values,
+    required Map<String, List<String>> lists,
+  }) {
+    state = state.copyWith(
+      isRecognizing: false,
+      recognizedValues: Map.unmodifiable(values),
+      recognizedLists: Map.unmodifiable(lists),
+    );
   }
 
   @override
   Future<void> cleanForm() async {
+    _recognitionRequest++;
     state = PackInfoFormState();
   }
 

@@ -193,8 +193,7 @@ class PackService {
 
       final data = PackResponseBodyModel.fromJson(json.decode(response.body));
 
-      // Полка обязана показать новую пачку сама: человек добавляет её и
-      // возвращается на первую вкладку, а не тянет список вниз.
+      // Обновляем полку, чтобы новая пачка была видна при возврате к списку.
       LibraryRevision.bump();
 
       return PackData.fromResponse(data);

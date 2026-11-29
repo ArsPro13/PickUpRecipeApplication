@@ -22,8 +22,10 @@ class ActivePacksStateNotifier extends StateNotifier<ActivePacksState> {
   static const int pageSize = 12;
 
   final PackService _packService = PackService();
+  int _loadGeneration = 0;
 
   void clearPacks() {
+    _loadGeneration++;
     state = const ActivePacksState(isLoading: false);
   }
 
@@ -70,6 +72,7 @@ class ActivePacksStateNotifier extends StateNotifier<ActivePacksState> {
   }
 
   Future<void> _load({required bool fromStart}) async {
+    final generation = fromStart ? ++_loadGeneration : _loadGeneration;
     final List<PackData> loaded =
         fromStart ? const <PackData>[] : state.activePacks;
 
@@ -84,6 +87,7 @@ class ActivePacksStateNotifier extends StateNotifier<ActivePacksState> {
           ) ??
           const <PackData>[];
 
+      if (!mounted || generation != _loadGeneration) return;
       state = state.copyWith(
         activePacks: [...loaded, ...page],
         known: {
@@ -98,6 +102,7 @@ class ActivePacksStateNotifier extends StateNotifier<ActivePacksState> {
         hasMore: page.length >= pageSize,
       );
     } catch (error) {
+      if (!mounted || generation != _loadGeneration) return;
       // Полка молчит только в одном случае — сети нет и в памяти пусто
       // (первый запуск без связи). Крутилка в этом случае крутилась бы
       // вечно: исключение уходило из postFrameCallback в никуда, и

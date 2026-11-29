@@ -69,15 +69,20 @@ void main() {
       expect(tab.icon, AppIcons.uiPlus);
     });
 
-    testWidgets('фото и QR видны на 360×640 без прокрутки', (tester) async {
+    testWidgets('QR и кнопка фото под ним видны на 360×640 без прокрутки',
+        (tester) async {
       await pumpScan(tester);
 
       expect(find.text('Добавить пачку'), findsOneWidget);
-      for (final label in ['По фото', 'По QR-коду']) {
-        final choice = find.text(label);
-        expect(choice, findsOneWidget);
-        expect(tester.getRect(choice).bottom, lessThanOrEqualTo(640 - navBar));
-      }
+      expect(find.text('По QR-коду'), findsOneWidget);
+      final hint = find.text('QR-код откроет рецепты для этой пачки.');
+      final photoButton = find.ancestor(
+        of: find.text('По фото'),
+        matching: find.byType(ElevatedButton),
+      );
+      final photoRect = tester.getRect(photoButton);
+      expect(photoRect.top, greaterThan(tester.getRect(hint).bottom));
+      expect(photoRect.bottom, lessThanOrEqualTo(640 - navBar));
     });
 
     testWidgets('она коричневая, как главное действие', (tester) async {

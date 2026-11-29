@@ -1147,11 +1147,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packRecognitionChooseDate => 'Choose a roast date before saving.';
 
   @override
-  String get packRecognitionAction => 'Fill from photo';
-
-  @override
   String get packRecognitionConsent =>
-      'Tapping the button sends the label photo to RouterAI.';
+      'The label photo you take or select is sent to RouterAI to fill in the fields.';
 
   @override
   String get packRecognitionLoading => 'Reading the label…';
@@ -1181,25 +1178,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packRecognitionError =>
-      'Could not read the label. Try again or fill in the fields manually.';
-
-  @override
-  String get packRecognitionOther => 'Also on the label';
-
-  @override
-  String get packRecognitionCandidate => 'Is this your pack?';
-
-  @override
-  String get packRecognitionLot => 'Lot name';
-
-  @override
-  String get packRecognitionRoaster => 'Roaster';
-
-  @override
-  String get packRecognitionRoast => 'Roast';
-
-  @override
-  String get packRecognitionWeight => 'Weight, g';
+      'Could not read the label. Take or select another photo, or fill in the fields manually.';
 
   @override
   String get packFormPhotoTitle => 'Label photo';

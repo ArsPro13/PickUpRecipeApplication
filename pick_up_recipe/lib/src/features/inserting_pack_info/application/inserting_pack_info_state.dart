@@ -6,7 +6,9 @@ import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inse
 
 class PackInfoFormState {
   final PackRecognition? recognition;
-  final Map<String, String> labelDetails;
+  final bool isRecognizing;
+  final Map<String, String> recognizedValues;
+  final Map<String, List<String>> recognizedLists;
   final bool isSubmitting;
   final bool isLoading;
   final String? errorMessage;
@@ -24,12 +26,20 @@ class PackInfoFormState {
   /// Фотография пачки в base64 — ровно то, что уезжает в pack_image.
   final String? image;
 
-  /// Отправка прошла: экран уходит на главный, и повторно этого делать не надо.
-  final bool isSent;
+  /// Идентификатор пачки из ответа на сохранение.
+  final int? savedPackId;
+
+  bool get isSent => savedPackId != null;
+  bool get isBusy => isLoading || isRecognizing || isSubmitting;
+
+  /// Результат ждёт применения к редактируемым полям формы.
+  PackRecognition? get pendingRecognition => isRecognizing ? recognition : null;
 
   PackInfoFormState({
     this.recognition,
-    this.labelDetails = const {},
+    this.isRecognizing = false,
+    this.recognizedValues = const {},
+    this.recognizedLists = const {},
     this.isSubmitting = false,
     this.isLoading = false,
     this.errorMessage,
@@ -42,7 +52,7 @@ class PackInfoFormState {
     this.scaScore,
     this.variety,
     this.image,
-    this.isSent = false,
+    this.savedPackId,
   });
 
   /// Правка одного-двух полей, остальные остаются как были.
@@ -52,8 +62,10 @@ class PackInfoFormState {
   /// значило потерять страну и дату.
   PackInfoFormState copyWith({
     PackRecognition? recognition,
-    Map<String, String>? labelDetails,
     bool clearRecognition = false,
+    bool? isRecognizing,
+    Map<String, String>? recognizedValues,
+    Map<String, List<String>>? recognizedLists,
     bool? isSubmitting,
     bool? isLoading,
     String? errorMessage,
@@ -66,11 +78,13 @@ class PackInfoFormState {
     String? roastDate,
     List<String>? descriptors,
     String? image,
-    bool? isSent,
+    int? savedPackId,
   }) {
     return PackInfoFormState(
       recognition: clearRecognition ? null : recognition ?? this.recognition,
-      labelDetails: labelDetails ?? this.labelDetails,
+      isRecognizing: isRecognizing ?? this.isRecognizing,
+      recognizedValues: recognizedValues ?? this.recognizedValues,
+      recognizedLists: recognizedLists ?? this.recognizedLists,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       isLoading: isLoading ?? this.isLoading,
       // Сообщения об ошибках не наследуются: они про последнее действие,
@@ -85,7 +99,7 @@ class PackInfoFormState {
       scaScore: scaScore ?? this.scaScore,
       variety: variety ?? this.variety,
       image: image ?? this.image,
-      isSent: isSent ?? this.isSent,
+      savedPackId: savedPackId ?? this.savedPackId,
     );
   }
 }

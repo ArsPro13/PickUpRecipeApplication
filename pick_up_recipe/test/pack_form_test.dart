@@ -25,21 +25,44 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart'
+    show ImagePickerPlatform;
 import 'package:pick_up_recipe/core/api_client.dart';
 import 'package:pick_up_recipe/core/converters.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
+import 'package:pick_up_recipe/routing/app_router.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/presentation/inserting_pack_info_widget.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_kit.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_wheel.dart';
 import 'package:pick_up_recipe/src/general_widgets/descriptor_chip.dart';
+import 'package:pick_up_recipe/src/pages/recognition_camera_page.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
+
+import 'support/fake_label_image_picker.dart';
+
+class _RecordingPackRouter extends RootStackRouter {
+  final replacements = <PageRouteInfo>[];
+
+  @override
+  List<AutoRoute> get routes => const [];
+
+  @override
+  Future<T?> replace<T extends Object?>(
+    PageRouteInfo route, {
+    OnNavigationFailure? onFailure,
+  }) async {
+    replacements.add(route);
+    return null;
+  }
+}
 
 /// Клиент, который не ходит в сеть и запоминает, что у него просили отправить.
 class _FakeApiClient extends ApiClient {
@@ -113,14 +136,16 @@ class _FakeApiClient extends ApiClient {
 /// Приложение вокруг формы. Язык задаётся прямо, а не берётся у машины,
 /// на которой запустили тест: половина проверок здесь — про то, каким языком
 /// форма разговаривает.
-Widget _app(Widget form, Locale locale) {
+Widget _app(Widget form, Locale locale, {StackRouter? router}) {
   return ProviderScope(
     child: MaterialApp(
       theme: lightTheme,
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: SingleChildScrollView(child: form)),
+      home: router == null
+          ? Scaffold(body: SingleChildScrollView(child: form))
+          : StackRouterScope(controller: router, stateHash: 0, child: form),
     ),
   );
 }
@@ -170,13 +195,22 @@ void main() {
   Future<ProviderContainer> pumpForm(
     WidgetTester tester, {
     Locale locale = const Locale('ru'),
+    StackRouter? router,
+    Widget? content,
   }) async {
     // Окно выше обычного, чтобы вся форма была доступна для тестов.
     tester.view.physicalSize = const Size(400, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(_app(const InsertingPackInfoWidget(), locale));
+    await tester.pumpWidget(_app(
+      content ??
+          (router == null
+              ? const InsertingPackInfoWidget()
+              : const RecognitionCameraPage()),
+      locale,
+      router: router,
+    ));
     // Не pumpAndSettle: рамка-подсказка над фотографией дышит без остановки.
     await tester.pump();
 
@@ -260,18 +294,30 @@ void main() {
   group('форма пачки без кода', () {
     const pixel =
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jh1sAAAAASUVORK5CYII=';
-    Future<void> recognize(WidgetTester tester) async {
-      final container = await pumpForm(tester);
-      await container
-          .read(formNotifierProvider.notifier)
-          .updateImage(image: pixel);
-      await tester.pump();
+    late FakeLabelImagePicker picker;
+
+    setUp(() {
+      final original = ImagePickerPlatform.instance;
+      picker = FakeLabelImagePicker(photo: pixel);
+      ImagePickerPlatform.instance = picker;
+      addTearDown(() => ImagePickerPlatform.instance = original);
+    });
+
+    Future<void> recognize(
+      WidgetTester tester, {
+      StackRouter? router,
+      Widget? content,
+    }) async {
+      await pumpForm(tester, router: router, content: content);
+      final texts = textsOf(tester);
       expect(api.photoRequests, 0);
-      await tester.tap(find.text(textsOf(tester).packRecognitionAction));
+      expect(find.text(texts.packRecognitionConsent), findsOneWidget);
+      await tester.tap(find.text(texts.packFormPhotoTake));
       await tester.pump();
+      expect(picker.sources, [ImageSource.camera]);
       expect(api.photoRequests, 1);
-      expect(find.text(textsOf(tester).packRecognitionLoadingNote),
-          findsOneWidget);
+      expect(find.text(texts.packRecognitionLoadingNote), findsOneWidget);
+      expect(find.text('Заполнить по фото'), findsNothing);
     }
 
     void reply(Map<String, dynamic> data) {
@@ -279,9 +325,91 @@ void main() {
           .complete(http.Response.bytes(utf8.encode(jsonEncode(data)), 200));
     }
 
+    Widget removableForm(ValueNotifier<bool> visible) {
+      addTearDown(visible.dispose);
+      return ValueListenableBuilder<bool>(
+        valueListenable: visible,
+        builder: (_, shown, __) => shown
+            ? const InsertingPackInfoWidget()
+            : const SizedBox.shrink(),
+      );
+    }
+
+    testWidgets('результат распознавания применяется после возврата в форму',
+        (tester) async {
+      final visible = ValueNotifier(true);
+      await recognize(tester, content: removableForm(visible));
+      visible.value = false;
+      await tester.pump();
+
+      reply({
+        'status': 'ok',
+        'run_id': 24,
+        'fields': {'country': 'Руанда', 'roast_date': '2026-11-03'},
+      });
+      await tester.pump();
+      visible.value = true;
+      await tester.pump();
+      await tester.pump();
+
+      expect(api.photoRequests, 1);
+      expect(textOf(tester, 'country'), 'Руанда');
+      expect((await submit(tester))['recognition_run_id'], 24);
+    });
+
+    testWidgets('пересъёмка после возврата заменяет только автозаполнение',
+        (tester) async {
+      final visible = ValueNotifier(true);
+      await recognize(tester, content: removableForm(visible));
+      reply({
+        'status': 'ok',
+        'fields': {'country': 'Руанда', 'region': 'Киву'},
+      });
+      await tester.pump();
+      await fill(tester, 'region', 'Мой регион');
+
+      visible.value = false;
+      await tester.pump();
+      visible.value = true;
+      await tester.pump();
+      await tester.tap(find.text(textsOf(tester).packFormPhotoRetake));
+      await tester.pump();
+      expect(api.photoRequests, 2);
+
+      reply({
+        'status': 'ok',
+        'fields': {'country': 'Кения', 'region': 'Ньери'},
+      });
+      await tester.pump();
+      expect(textOf(tester, 'country'), 'Кения');
+      expect(textOf(tester, 'region'), 'Мой регион');
+    });
+
+    testWidgets('сохранение ждёт завершения выбора фотографии', (tester) async {
+      await pumpForm(tester);
+      await fill(tester, 'country', 'Руанда');
+      final selection = Completer<void>();
+      picker.selection = selection.future;
+      picker.photo = null;
+      final texts = textsOf(tester);
+      await tester.tap(find.text(texts.packFormPhotoFromGallery));
+      await tester.pump();
+
+      final save = find.text(texts.packFormSubmit);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pump();
+      expect(api.posts, isEmpty);
+
+      selection.complete();
+      await tester.pump();
+      expect((await submit(tester))['pack_country'], 'Руанда');
+    });
+
     testWidgets('распознавание заполняет этикетку и сохраняет ручные правки',
         (tester) async {
-      await recognize(tester);
+      final router = _RecordingPackRouter();
+      await recognize(tester, router: router);
       await fill(tester, 'region', 'Мой регион');
       reply({
         'status': 'fallback_ok',
@@ -298,25 +426,88 @@ void main() {
           'descriptors': ['груша', 'яблочный сидр', 'шоколадный трюфель'],
           'sca': 86,
           'roast_date': '2026-11-03',
-        }
+        },
+        'raw': {'region': 'Киву'},
+        'candidates': [
+          {'pack_name': 'Пачка из каталога'}
+        ],
       });
       await tester.pump();
       expect(textOf(tester, 'region'), 'Мой регион');
       expect(textOf(tester, 'roast-date'), '03.11.2026');
       expect(textOf(tester, 'variety'), 'Топазио, Катуаи');
-      await fill(tester, 'title', 'Перископ');
+      for (final key in ['title', 'roaster', 'roast_level', 'weight_g']) {
+        expect(find.byKey(ValueKey(key)), findsNothing);
+      }
+      expect(find.textContaining('Ещё на этикетке'), findsNothing);
+      expect(find.textContaining('уже есть в каталоге'), findsNothing);
+      expect(find.text('Пачка из каталога'), findsNothing);
+      expect(find.byKey(const ValueKey('descriptor-3')), findsNothing);
       final body = await submit(tester);
-      expect(body['pack_name'], 'Перископ');
+      final route = router.replacements.single as CoffeeRoute;
+      expect(route.args?.packId, _FakeApiClient._pack['id']);
+      expect(body['pack_name'], 'Бразилия · Мой регион');
       expect(body['recognition_run_id'], 7);
-      expect(body['weight_g'], 200);
-      expect(body['roaster_name'], 'Submarine');
-      expect(body['roast_level'], 'filter');
+      for (final key in ['weight_g', 'roaster_name', 'roast_level']) {
+        expect(body.containsKey(key), isFalse, reason: key);
+      }
       expect(body['pack_image'], pixel);
       expect(body['pack_sca_score'], 86);
       expect(body['pack_processing_method'], ['Твист']);
       expect(body['pack_descriptors'],
           ['груша', 'яблочный сидр', 'шоколадный трюфель']);
     });
+
+    testWidgets('акцент выделяет только пустые поля после распознавания',
+        (tester) async {
+      await recognize(tester);
+
+      InputDecoration decoration(String key) => tester
+          .widget<InputDecorator>(find.descendant(
+            of: find.byKey(ValueKey(key)),
+            matching: find.byType(InputDecorator),
+          ))
+          .decoration;
+
+      Color borderColor(String key) =>
+          decoration(key).enabledBorder!.borderSide.color;
+
+      final accent = lightTheme.colorScheme.primary;
+      final regular = lightTheme.inputDecorationTheme.enabledBorder!.borderSide.color;
+      expect(borderColor('region'), regular);
+      expect(decoration('region').hintText, textsOf(tester).packFormRegionHint);
+      reply({
+        'status': 'ok',
+        'fields': {'country': 'Руанда', 'sca': 84.5},
+      });
+      await tester.pump();
+
+      expect(borderColor('country'), regular);
+      for (final key in [
+        'region',
+        'variety',
+        'sca',
+        'roast-date',
+        'descriptor-0',
+        'processing-0',
+      ]) {
+        expect(borderColor(key), accent, reason: key);
+      }
+      final regionLabel = find.text(textsOf(tester).packFormRegion);
+      expect(tester.widget<Text>(regionLabel).style?.color, accent);
+      expect(decoration('region').hintText, isNull);
+      expect(decoration('sca').hintText, isNull);
+      expect(decoration('roast-date').hintText, textsOf(tester).packFormDateHint);
+
+      await tester.enterText(fieldByKey('region'), 'Киву');
+      await tester.pump();
+      expect(borderColor('region'), regular);
+      expect(tester.widget<Text>(regionLabel).style?.color, isNot(accent));
+      await tester.enterText(fieldByKey('region'), '');
+      await tester.pump();
+      expect(borderColor('region'), accent);
+    });
+
     testWidgets('нераспознанная дата требует явного выбора', (tester) async {
       await recognize(tester);
       reply({
@@ -350,6 +541,47 @@ void main() {
       expect(body['pack_country'], 'Кения');
       expect(body['pack_image'], pixel);
       expect(body.containsKey('recognition_run_id'), isFalse);
+    });
+
+    testWidgets('после ошибки выбор фото из галереи повторяет распознавание',
+        (tester) async {
+      await recognize(tester);
+      reply({'status': 'error'});
+      await tester.pump();
+      final texts = textsOf(tester);
+      expect(find.text(texts.packRecognitionError), findsOneWidget);
+      expect(find.text('Заполнить по фото'), findsNothing);
+
+      await tester.tap(find.text(texts.packFormPhotoFromGallery));
+      await tester.pump();
+      expect(picker.sources, [ImageSource.camera, ImageSource.gallery]);
+      expect(api.photoRequests, 2);
+      expect(find.text(texts.packRecognitionLoading), findsOneWidget);
+      reply({
+        'status': 'ok',
+        'fields': {'country': 'Кения'},
+      });
+      await tester.pump();
+      expect(textOf(tester, 'country'), 'Кения');
+    });
+
+    testWidgets('отмена пересъёмки сохраняет результат распознавания',
+        (tester) async {
+      await recognize(tester);
+      reply({
+        'status': 'ok',
+        'fields': {'country': 'Кения'},
+      });
+      await tester.pump();
+      picker.photo = null;
+
+      final texts = textsOf(tester);
+      await tester.tap(find.text(texts.packFormPhotoRetake));
+      await tester.pump();
+      expect(picker.sources, [ImageSource.camera, ImageSource.camera]);
+      expect(api.photoRequests, 1);
+      expect(find.text(texts.packRecognitionReview), findsOneWidget);
+      expect(textOf(tester, 'country'), 'Кения');
     });
 
     testWidgets('форма начинается с короткой подсказки к фото', (tester) async {
@@ -644,6 +876,7 @@ void main() {
             reason:
                 'дата обжарки уехала не той на локали ${locale.languageCode}',
           );
+          await tester.pumpWidget(const SizedBox.shrink());
         }
       }
     });
