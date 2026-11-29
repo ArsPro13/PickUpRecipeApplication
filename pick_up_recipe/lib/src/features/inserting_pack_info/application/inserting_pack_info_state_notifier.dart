@@ -1,11 +1,16 @@
+import '../domain/models/pack_recognition.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
 
 abstract interface class PackInfoFormStateNotifier
     implements StateNotifier<PackInfoFormState> {
-  /// Отправить пачку на сервер. Имя пачки собирается из страны, региона и
-  /// сорта — отдельного поля под него в форме больше нет.
+  /// Сохранить проверенную карточку и связать её с распознаванием, если оно было.
   Future<void> submitForm({
+    String? lotTitle,
+    int? recognitionRunId,
+    String? roaster,
+    String? roastLevel,
+    int? weightGrams,
     required String country,
     required String region,
     required int scaScore,
@@ -30,6 +35,8 @@ abstract interface class PackInfoFormStateNotifier
   Future<void> updateImage({
     required String image,
   });
+
+  void updateLabel(PackRecognition? result, Map<String, String> details);
 
   Future<void> cleanForm();
 

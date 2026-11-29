@@ -1,15 +1,3 @@
-// Фотография пачки.
-//
-// Кнопки «разобрать надписи с фотографии» здесь больше нет: владелец попросил
-// убрать её на время. Сам разбор никуда не делся — PackService.getPackByImage,
-// модель ответа и состояния сканирования в нотифаере остались на месте и ждут,
-// когда распознавание вернут; ушла только дорога к ним с экрана.
-//
-// Снимок нужен и сам по себе. Пачек без нашего кода на полке большинство, и
-// фотография — единственное, по чему человек узнаёт свою пачку в списке:
-// «Бразилия · Серрадо» у него таких три. Поэтому кадр сохраняется вместе с
-// пачкой (pack_image), а рамка с подсказкой объясняет, что именно снимать.
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:pick_up_recipe/core/converters.dart';
+import 'package:pick_up_recipe/src/features/inserting_pack_info/domain/models/pack_recognition.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_layout.dart';
 import 'package:pick_up_recipe/core/logger.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
@@ -27,7 +17,17 @@ import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
 class InsertingPackInfoCameraWidget extends ConsumerStatefulWidget {
-  const InsertingPackInfoCameraWidget({super.key});
+  const InsertingPackInfoCameraWidget(
+      {super.key,
+      required this.recognition,
+      required this.reading,
+      required this.onRead,
+      required this.onReplace});
+
+  final PackRecognition? recognition;
+  final bool reading;
+  final VoidCallback onRead;
+  final VoidCallback onReplace;
 
   @override
   ConsumerState<InsertingPackInfoCameraWidget> createState() =>
@@ -42,7 +42,7 @@ class _InsertingPackInfoCameraWidgetState
   bool _busy = false;
 
   Future<void> _pickImage(ImageSource source) async {
-    if (_busy) return;
+    if (_busy || widget.reading) return;
     setState(() => _busy = true);
 
     // Подписи берём до похода в камеру: после await контекст трогать нельзя,
@@ -52,20 +52,23 @@ class _InsertingPackInfoCameraWidgetState
     try {
       final image = await _picker.pickImage(
         source: source,
-        // Те же пределы, что были у распознавания: пачка целиком читается и
-        // в 720 точек по ширине, а в base64 такой кадр весит меньше мегабайта.
-        maxHeight: 1440,
-        maxWidth: 720,
-        imageQuality: 60,
+        maxHeight: 1280,
+        maxWidth: 1280,
+        imageQuality: 82,
       );
       // Человек передумал и закрыл камеру — это не ошибка.
       if (image == null) return;
 
-      await formNotifier.updateImage(image: await convertXFileToBase64(image));
+      final encoded = await convertXFileToBase64(image);
+      if (!mounted) return;
+      widget.onReplace();
+      await formNotifier.updateImage(image: encoded);
       await formNotifier.finishScanning();
     } catch (error) {
       logger.e('Снимок пачки не получился', error: error);
-      await formNotifier.finishScanning(error: texts.packFormPhotoFailed);
+      if (mounted) {
+        await formNotifier.finishScanning(error: texts.packFormPhotoFailed);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -97,7 +100,9 @@ class _InsertingPackInfoCameraWidgetState
                     ? AppButtonKind.primary
                     : AppButtonKind.secondary,
                 loading: _busy,
-                onPressed: () => _pickImage(ImageSource.camera),
+                onPressed: _busy || widget.reading
+                    ? null
+                    : () => _pickImage(ImageSource.camera),
               ),
             ),
             const SizedBox(width: AppSpacing.s2),
@@ -105,11 +110,79 @@ class _InsertingPackInfoCameraWidgetState
               child: AppButton(
                 label: texts.packFormPhotoFromGallery,
                 kind: AppButtonKind.secondary,
-                onPressed: () => _pickImage(ImageSource.gallery),
+                onPressed: _busy || widget.reading
+                    ? null
+                    : () => _pickImage(ImageSource.gallery),
               ),
             ),
           ],
         ),
+        if (image != null) ...[
+          const SizedBox(height: AppSpacing.s3),
+          if (widget.reading)
+            Semantics(
+                liveRegion: true,
+                child: QuietSurface(
+                    child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(texts.packRecognitionLoading,
+                        style: context.texts.titleMedium),
+                    const SizedBox(height: AppSpacing.s1),
+                    Text(texts.packRecognitionLoadingNote,
+                        style: context.texts.bodySmall),
+                    const SizedBox(height: AppSpacing.s3),
+                    ExcludeSemantics(
+                        child: ClipRRect(
+                      borderRadius: AppRadius.medium,
+                      child: LinearProgressIndicator(
+                        value: MediaQuery.disableAnimationsOf(context)
+                            ? 0.5
+                            : null,
+                        color: context.colors.primary,
+                        backgroundColor: context.colors.secondaryContainer,
+                      ),
+                    )),
+                  ],
+                )))
+          else ...[
+            if (widget.recognition == null ||
+                widget.recognition!.status == 'error') ...[
+              AppButton(
+                  label: texts.packRecognitionAction,
+                  icon: AppIcons.uiScan,
+                  onPressed: _busy ? null : widget.onRead),
+              const SizedBox(height: AppSpacing.s1),
+              Text(texts.packRecognitionConsent,
+                  style: context.texts.labelSmall),
+            ],
+            if (widget.recognition case final result?) ...[
+              const SizedBox(height: AppSpacing.s2),
+              Semantics(
+                  liveRegion: true,
+                  child: QuietSurface(
+                      child: Text(
+                          switch (result.status) {
+                            'ok' || 'fallback_ok' => result.fields.values.any(
+                                    (v) =>
+                                        v != null &&
+                                        v != '' &&
+                                        (v is! List || v.isNotEmpty))
+                                ? texts.packRecognitionReview
+                                : texts.packRecognitionEmpty,
+                            'blocked' => texts.packRecognitionBlocked,
+                            'limit' => texts.packRecognitionLimit,
+                            'disabled' => texts.packRecognitionDisabled,
+                            _ => texts.packRecognitionError,
+                          },
+                          style: context.texts.bodyMedium))),
+              if (result.unmatched.isNotEmpty)
+                Text(
+                    '${texts.packRecognitionOther} · ${result.unmatched.join(', ')}',
+                    style: context.texts.bodySmall),
+            ],
+          ],
+        ],
         if (state.imageErrorMessage != null) ...[
           const SizedBox(height: AppSpacing.s2),
           Text(

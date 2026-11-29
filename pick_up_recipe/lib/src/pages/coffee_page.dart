@@ -268,9 +268,13 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
 
   Widget _ready(CoffeeState state) {
     final pack = state.pack!;
-    final origin = [pack.packCountry, pack.packVariety]
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+    final origin = [
+      pack.packCountry,
+      pack.region,
+      pack.packVariety,
+      if (pack.weightGrams != null)
+        AppLocalizations.of(context).unitGrams(pack.weightGrams.toString())
+    ].where((part) => part.isNotEmpty).join(' · ');
     final descriptors = pack.packDescriptors ?? const <String>[];
 
     return ListView(

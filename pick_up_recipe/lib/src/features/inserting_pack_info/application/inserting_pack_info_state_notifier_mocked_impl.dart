@@ -1,3 +1,4 @@
+import '../domain/models/pack_recognition.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state_notifier.dart';
@@ -33,6 +34,11 @@ class PackInfoFormStateMockedNotifierImpl
 
   @override
   Future<void> submitForm({
+    String? lotTitle,
+    int? recognitionRunId,
+    String? roaster,
+    String? roastLevel,
+    int? weightGrams,
     required String country,
     required String region,
     required int scaScore,
@@ -50,6 +56,14 @@ class PackInfoFormStateMockedNotifierImpl
     } catch (e) {
       state = state.copyWith(isSubmitting: false, errorMessage: e.toString());
     }
+  }
+
+  @override
+  void updateLabel(PackRecognition? result, Map<String, String> details) {
+    state = state.copyWith(
+        recognition: result,
+        clearRecognition: result == null,
+        labelDetails: details);
   }
 
   @override

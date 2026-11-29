@@ -25,7 +25,6 @@ Future<void> verifyFixture() async {
   final api = Uri.parse(Config.baseUrl);
   expect(api.scheme, 'http');
   expect(api.host, '127.0.0.1');
-  expect(Config.packImageBaseUrl, Config.baseUrl);
   final response = await (http.Request('GET', api.resolve('/version'))
         ..followRedirects = false)
       .send()

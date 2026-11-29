@@ -1166,6 +1166,65 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packFormTitle => 'Новая пачка';
 
   @override
+  String get packRecognitionChooseDate =>
+      'Укажите дату обжарки перед сохранением.';
+
+  @override
+  String get packRecognitionAction => 'Заполнить по фото';
+
+  @override
+  String get packRecognitionConsent =>
+      'По нажатию фото этикетки будет отправлено в RouterAI.';
+
+  @override
+  String get packRecognitionLoading => 'Читаем этикетку…';
+
+  @override
+  String get packRecognitionLoadingNote =>
+      'Найденные данные появятся в полях ниже.';
+
+  @override
+  String get packRecognitionReview => 'Проверьте заполненные поля';
+
+  @override
+  String get packRecognitionEmpty =>
+      'На фото мало читаемого текста. Можно заполнить поля вручную.';
+
+  @override
+  String get packRecognitionDisabled =>
+      'Распознавание отключено. Можно заполнить поля вручную.';
+
+  @override
+  String get packRecognitionLimit =>
+      'Лимит распознаваний исчерпан. Можно заполнить поля вручную.';
+
+  @override
+  String get packRecognitionBlocked =>
+      'Распознавание для вашего аккаунта отключено. Можно заполнить поля вручную.';
+
+  @override
+  String get packRecognitionError =>
+      'Не удалось прочитать этикетку. Попробуйте ещё раз или заполните поля вручную.';
+
+  @override
+  String get packRecognitionOther => 'Ещё на этикетке';
+
+  @override
+  String get packRecognitionCandidate => 'Такая пачка уже есть в каталоге?';
+
+  @override
+  String get packRecognitionLot => 'Название лота';
+
+  @override
+  String get packRecognitionRoaster => 'Обжарщик';
+
+  @override
+  String get packRecognitionRoast => 'Обжарка';
+
+  @override
+  String get packRecognitionWeight => 'Вес, г';
+
+  @override
   String get packFormPhotoTitle => 'Фото этикетки';
 
   @override

@@ -1801,6 +1801,23 @@
     "description": "Заголовок формы добавления пачки с фото."
   },
 
+  "packRecognitionChooseDate": "Укажите дату обжарки перед сохранением.",
+  "packRecognitionAction": "Заполнить по фото",
+  "packRecognitionConsent": "По нажатию фото этикетки будет отправлено в RouterAI.",
+  "packRecognitionLoading": "Читаем этикетку…",
+  "packRecognitionLoadingNote": "Найденные данные появятся в полях ниже.",
+  "packRecognitionReview": "Проверьте заполненные поля",
+  "packRecognitionEmpty": "На фото мало читаемого текста. Можно заполнить поля вручную.",
+  "packRecognitionDisabled": "Распознавание отключено. Можно заполнить поля вручную.",
+  "packRecognitionLimit": "Лимит распознаваний исчерпан. Можно заполнить поля вручную.",
+  "packRecognitionBlocked": "Распознавание для вашего аккаунта отключено. Можно заполнить поля вручную.",
+  "packRecognitionError": "Не удалось прочитать этикетку. Попробуйте ещё раз или заполните поля вручную.",
+  "packRecognitionOther": "Ещё на этикетке",
+  "packRecognitionCandidate": "Такая пачка уже есть в каталоге?",
+  "packRecognitionLot": "Название лота",
+  "packRecognitionRoaster": "Обжарщик",
+  "packRecognitionRoast": "Обжарка",
+  "packRecognitionWeight": "Вес, г",
   "packFormPhotoTitle": "Фото этикетки",
   "@packFormPhotoTitle": {
     "description": "Подпись в пунктирной рамке над формой пачки: приглашение снять упаковку."
