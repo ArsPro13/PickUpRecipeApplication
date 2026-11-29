@@ -158,11 +158,7 @@ class _InsertingPackInfoWidgetState
         );
   }
 
-  /// Ещё одно поле в списке — по кнопке.
-  ///
-  /// Раньше следующее поле выскакивало само на первой набранной букве, и
-  /// форма росла быстрее, чем человек печатал: два дескриптора превращались
-  /// в шесть пустых строк.
+  /// Ещё одно поле по кнопке или после выбора подсказки в последней строке.
   void _addField(List<TextEditingController> controllers) {
     setState(() => controllers.add(TextEditingController()));
   }
@@ -228,8 +224,6 @@ class _InsertingPackInfoWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(texts.packFormIntro, style: context.texts.bodySmall),
-          const SizedBox(height: AppSpacing.s4),
           const InsertingPackInfoCameraWidget(),
           const SizedBox(height: AppSpacing.s5),
           HeroSurface(
@@ -286,7 +280,6 @@ class _InsertingPackInfoWidgetState
           ),
           _listSection(
             title: texts.packFormDescriptors,
-            note: texts.packFormDescriptorsNote,
             keyPrefix: 'descriptor',
             controllers: _descriptorControllers,
             hints: possibleDescriptors,
@@ -297,7 +290,6 @@ class _InsertingPackInfoWidgetState
           ),
           _listSection(
             title: texts.packFormProcessing,
-            note: texts.packFormProcessingNote,
             keyPrefix: 'processing',
             controllers: _processingMethodControllers,
             hints: possibleProcessingMethods,
@@ -325,7 +317,6 @@ class _InsertingPackInfoWidgetState
   /// лишней строки.
   Widget _listSection({
     required String title,
-    required String note,
     required String keyPrefix,
     required List<TextEditingController> controllers,
     required List<String> hints,
@@ -338,8 +329,6 @@ class _InsertingPackInfoWidgetState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(title),
-        Text(note, style: context.texts.labelSmall),
-        const SizedBox(height: AppSpacing.s3),
         for (var index = 0; index < controllers.length; ++index) ...[
           if (index > 0) const SizedBox(height: AppSpacing.s4),
           Row(
@@ -354,6 +343,9 @@ class _InsertingPackInfoWidgetState
                   hintText: hintText,
                   controller: controllers[index],
                   onEditingFinished: _commitFields,
+                  onHintSelected: () {
+                    if (index == controllers.length - 1) _addField(controllers);
+                  },
                 ),
               ),
               if (controllers.length > 1)

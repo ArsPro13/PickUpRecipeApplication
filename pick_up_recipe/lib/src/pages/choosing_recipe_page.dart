@@ -187,6 +187,12 @@ class _ChoosingRecipePageState extends ConsumerState<ChoosingRecipePage> {
 
     return AppScreen(
       title: widget.methodName ?? texts.recipesTitle,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s5,
+        AppSpacing.s1,
+        AppSpacing.s5,
+        AppSpacing.s5,
+      ),
       body: _loading
           ? const [
               SizedBox(height: AppSpacing.s16),
@@ -267,14 +273,10 @@ class _ChoosingRecipePageState extends ConsumerState<ChoosingRecipePage> {
     }
 
     return [
-      if (widget.pack != null)
-        Text(widget.pack!.packName, style: context.texts.bodySmall),
-
       if (roaster != null) ...[
         _Section(
           icon: AppIcons.uiPack,
           title: texts.chooseRoaster,
-          note: texts.chooseRoasterNote,
           // Правка — значком в правом верхнем углу карточки, как правка
           // кофемолки в профиле и рецепта в шапке заваривания. Кнопкой
           // «Править» она стояла в одном ряду с «Заварить · 3:40» и отнимала
@@ -297,11 +299,7 @@ class _ChoosingRecipePageState extends ConsumerState<ChoosingRecipePage> {
             recipe: roaster, pack: widget.pack, grind: _grind(roaster)),
       ],
 
-      _Section(
-        icon: AppIcons.metricRatio,
-        title: texts.chooseBase,
-        note: texts.chooseBaseNote,
-      ),
+      _Section(icon: AppIcons.metricRatio, title: texts.chooseBase),
       // Базовый рецепт лежит в базе у каждого метода (миграция
       // 20260813100000). Строка ведёт прямо на заваривание: до старта тот
       // экран и есть рецепт — числа, шаги и подготовка на одном месте.
@@ -309,6 +307,7 @@ class _ChoosingRecipePageState extends ConsumerState<ChoosingRecipePage> {
         borderRadius: AppRadius.medium,
         onTap: _openBase,
         child: QuietSurface(
+          padding: const EdgeInsets.all(AppSpacing.s4),
           child: Row(
             children: [
               AppIcon(
@@ -319,21 +318,13 @@ class _ChoosingRecipePageState extends ConsumerState<ChoosingRecipePage> {
                   ref.watch(brewMethodsProvider).iconKeyBySlug[widget.method] ??
                       widget.method,
                 ),
-                size: AppSizes.icon32,
+                size: AppSizes.icon20,
                 color: context.colors.secondary,
               ),
               const SizedBox(width: AppSpacing.s3),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(texts.chooseMethodRecipe,
-                        style: context.texts.bodyMedium),
-                    const SizedBox(height: AppSpacing.s1),
-                    Text(texts.chooseMethodRecipeNote,
-                        style: context.texts.labelSmall),
-                  ],
-                ),
+                child: Text(texts.chooseMethodRecipe,
+                    style: context.texts.bodyMedium),
               ),
               if (_openingBase)
                 const SizedBox(
@@ -425,8 +416,6 @@ class _Section extends StatelessWidget {
           const SizedBox(width: AppSpacing.s2),
           // Название и пояснение стоят в строку, пока помещаются, а на узком
           // экране с крупным шрифтом пояснение уходит под название целиком.
-          // Раньше ему доставался остаток ширины, и «под это зерно» рядом с
-          // кнопкой правки складывалось столбиком по слову на строку.
           Expanded(
             child: Wrap(
               spacing: AppSpacing.s2,

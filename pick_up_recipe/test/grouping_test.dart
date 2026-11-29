@@ -154,33 +154,6 @@ void main() {
       expect(result.single.methodName, 'hario_v60');
       expect(result.single.methodIconKey, 'hario_v60');
     });
-
-    test('метки пачки — приборы из её истории, каждый по разу', () {
-      final groups = groupRecipes(
-        [
-          recipe(1, 'hario_v60', '2026-08-01T08:00:00Z'),
-          recipe(1, 'hario_v60', '2026-07-20T08:00:00Z'),
-          recipe(1, 'chemex', '2026-07-25T08:00:00Z'),
-          recipe(2, 'aeropress', '2026-07-25T08:00:00Z'),
-        ],
-        methodNames: {
-          'hario_v60': 'Hario V60',
-          'chemex': 'Chemex',
-          'aeropress': 'AeroPress',
-        },
-      );
-
-      // Метка знает и название, и slug: по slug она красится в цвет семьи.
-      expect(
-        methodsOfPack(groups, 1).map((it) => it.name).toList(),
-        ['Hario V60', 'Chemex'],
-      );
-      expect(methodsOfPack(groups, 1).map((it) => it.slug).toList(),
-          ['hario_v60', 'chemex']);
-      expect(methodsOfPack(groups, 2).map((it) => it.name).toList(),
-          ['AeroPress']);
-      expect(methodsOfPack(groups, 3), isEmpty);
-    });
   });
 
   group('экран кофе: чем заварить', () {

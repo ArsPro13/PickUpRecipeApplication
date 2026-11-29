@@ -628,10 +628,10 @@ abstract class AppLocalizations {
   /// **'Рецепты'**
   String get tabRecipes;
 
-  /// Третья вкладка внизу: как добавить пачку — код, камера или без кода.
+  /// Вкладка добавления пачки по фото или QR-коду.
   ///
   /// In ru, this message translates to:
-  /// **'Сканировать'**
+  /// **'Добавить'**
   String get tabScan;
 
   /// Четвёртая вкладка внизу: счёт накопленного, кофемолки, выход.
@@ -724,35 +724,17 @@ abstract class AppLocalizations {
   /// **'От обжарщика'**
   String get chooseRoaster;
 
-  /// Выбор рецепта: пояснение к разделу обжарщика.
-  ///
-  /// In ru, this message translates to:
-  /// **'под это зерно'**
-  String get chooseRoasterNote;
-
   /// Выбор рецепта: заголовок второго раздела.
   ///
   /// In ru, this message translates to:
   /// **'Базовый'**
   String get chooseBase;
 
-  /// Выбор рецепта: пояснение к базовому разделу.
-  ///
-  /// In ru, this message translates to:
-  /// **'из справочника'**
-  String get chooseBaseNote;
-
   /// Выбор рецепта: строка, ведущая на заваривание по справочному рецепту.
   ///
   /// In ru, this message translates to:
   /// **'Рецепт метода'**
   String get chooseMethodRecipe;
-
-  /// Выбор рецепта: чем справочный рецепт хуже рецепта обжарщика.
-  ///
-  /// In ru, this message translates to:
-  /// **'зерно не учитывает'**
-  String get chooseMethodRecipeNote;
 
   /// Выбор рецепта: заголовок третьего раздела.
   ///
@@ -1018,7 +1000,7 @@ abstract class AppLocalizations {
   /// **'Очистить'**
   String get clear;
 
-  /// Заголовок экрана-вкладки, с которого начинается добавление пачки.
+  /// Заголовок сканера QR-кода с пачки.
   ///
   /// In ru, this message translates to:
   /// **'Код с пачки'**
@@ -1027,26 +1009,32 @@ abstract class AppLocalizations {
   /// Код с пачки: подпись кадра-подсказки для голосового помощника. Живой камеры в кадре нет, он открывает сканер по нажатию.
   ///
   /// In ru, this message translates to:
-  /// **'Открыть камеру'**
+  /// **'Сканировать QR-код'**
   String get scanOpenCamera;
 
   /// Код с пачки: подпись в углу кадра-подсказки.
   ///
   /// In ru, this message translates to:
-  /// **'нажмите, чтобы навести'**
+  /// **'По QR-коду'**
   String get scanTapToAim;
 
-  /// Код с пачки: подпись под кадром-подсказкой — что даст скан. Заменила «Код мелкий — ищите его в углу пачки» по просьбе владельца 2 ноября 2026.
+  /// Что откроется после сканирования QR-кода.
   ///
   /// In ru, this message translates to:
-  /// **'QR-код с пачки откроет рецепты для этого кофе'**
+  /// **'QR-код откроет рецепты для этой пачки.'**
   String get scanHint;
 
-  /// Код с пачки: третий путь — распознать пачку по фотографии. Сейчас он самый частый, поэтому это кнопка, а не ссылка.
+  /// Заголовок вкладки добавления пачки.
   ///
   /// In ru, this message translates to:
-  /// **'На пачке нет кода'**
-  String get scanNoCode;
+  /// **'Добавить пачку'**
+  String get packAddTitle;
+
+  /// Кнопка, ведущая в форму новой пачки с загрузкой фото.
+  ///
+  /// In ru, this message translates to:
+  /// **'По фото'**
+  String get packAddFromPhoto;
 
   /// Сканер: подпись под прицелом живой камеры.
   ///
@@ -1966,34 +1954,28 @@ abstract class AppLocalizations {
   /// **'Доза'**
   String get rateParamDose;
 
-  /// Шапка экрана ручного добавления пачки — того, куда ведёт кнопка «На пачке нет кода».
+  /// Заголовок формы добавления пачки с фото.
   ///
   /// In ru, this message translates to:
-  /// **'Пачка без кода'**
+  /// **'Новая пачка'**
   String get packFormTitle;
-
-  /// Пояснение первой строкой формы пачки: что заполнять и почему обязательна одна страна.
-  ///
-  /// In ru, this message translates to:
-  /// **'Впишите, что написано на пачке. Обязательна только страна — из неё и региона соберётся название.'**
-  String get packFormIntro;
 
   /// Подпись в пунктирной рамке над формой пачки: приглашение снять упаковку.
   ///
   /// In ru, this message translates to:
-  /// **'Сфотографируйте пачку'**
+  /// **'Фото этикетки'**
   String get packFormPhotoTitle;
 
-  /// Пояснение под приглашением снять пачку: зачем нужен кадр.
+  /// Подсказка, как сделать читаемый снимок этикетки.
   ///
   /// In ru, this message translates to:
-  /// **'Снимок сохранится вместе с пачкой — по нему вы узнаете её в списке'**
+  /// **'Снимите этикетку крупно, без бликов.'**
   String get packFormPhotoNote;
 
   /// Кнопка под рамкой снимка в форме пачки: открыть камеру, когда кадра ещё нет.
   ///
   /// In ru, this message translates to:
-  /// **'Сфотографировать'**
+  /// **'Камера'**
   String get packFormPhotoTake;
 
   /// Та же кнопка камеры в форме пачки, когда снимок уже сделан.
@@ -2005,7 +1987,7 @@ abstract class AppLocalizations {
   /// Кнопка рядом с камерой в форме пачки: взять готовый снимок из галереи телефона.
   ///
   /// In ru, this message translates to:
-  /// **'Из галереи'**
+  /// **'Галерея'**
   String get packFormPhotoFromGallery;
 
   /// Ошибка под кнопками камеры в форме пачки: кадр не удалось получить.
@@ -2035,7 +2017,7 @@ abstract class AppLocalizations {
   /// Подпись необязательного поля региона в форме пачки.
   ///
   /// In ru, this message translates to:
-  /// **'Регион — если знаете'**
+  /// **'Регион'**
   String get packFormRegion;
 
   /// Пример внутри пустого поля региона в форме пачки.
@@ -2080,12 +2062,6 @@ abstract class AppLocalizations {
   /// **'Такой даты не бывает'**
   String get packFormDateInvalid;
 
-  /// Пояснение под полем даты обжарки: пустое поле не ошибка, сервер поставит сегодняшнее число.
-  ///
-  /// In ru, this message translates to:
-  /// **'Не знаете — оставьте пустым, поставим сегодняшнюю'**
-  String get packFormDateEmptyNote;
-
   /// Метка рядом с полем даты обжарки: поставить в поле сегодняшнее число одним касанием.
   ///
   /// In ru, this message translates to:
@@ -2097,12 +2073,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Дескрипторы'**
   String get packFormDescriptors;
-
-  /// Пояснение под заголовком раздела дескрипторов в форме пачки.
-  ///
-  /// In ru, this message translates to:
-  /// **'Чем пахнет и какой на вкус — по слову в строке'**
-  String get packFormDescriptorsNote;
 
   /// Подпись строки списка дескрипторов в форме пачки: строки нумеруются с единицы.
   ///
@@ -2127,12 +2097,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Способ обработки'**
   String get packFormProcessing;
-
-  /// Пояснение под заголовком раздела обработки в форме пачки: где искать это слово.
-  ///
-  /// In ru, this message translates to:
-  /// **'Обычно написан на пачке рядом с сортом'**
-  String get packFormProcessingNote;
 
   /// Подпись строки списка способов обработки в форме пачки: строки нумеруются с единицы.
   ///
@@ -2161,7 +2125,7 @@ abstract class AppLocalizations {
   /// Главная кнопка внизу формы пачки: завести пачку на сервере.
   ///
   /// In ru, this message translates to:
-  /// **'Отправить'**
+  /// **'Сохранить пачку'**
   String get packFormSubmit;
 
   /// Заголовок плашки внизу формы пачки: сервер или сеть не приняли пачку.

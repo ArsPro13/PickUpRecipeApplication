@@ -1,11 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 Future<String> convertXFileToBase64(XFile file) async {
   try {
-    final bytes = await File(file.path).readAsBytes();
+    final bytes = await file.readAsBytes();
 
     return base64Encode(bytes);
   } catch (e) {

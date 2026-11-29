@@ -104,7 +104,6 @@ class _InsertingPackInfoCameraWidgetState
             Expanded(
               child: AppButton(
                 label: texts.packFormPhotoFromGallery,
-                icon: AppIcons.uiPack,
                 kind: AppButtonKind.secondary,
                 onPressed: () => _pickImage(ImageSource.gallery),
               ),

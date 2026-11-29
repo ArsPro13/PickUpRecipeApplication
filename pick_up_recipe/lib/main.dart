@@ -15,7 +15,7 @@ import 'package:pick_up_recipe/src/general_widgets/offline_bar.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_surface.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EncryptedSharedPreferences.initialize(prefsKey);
 

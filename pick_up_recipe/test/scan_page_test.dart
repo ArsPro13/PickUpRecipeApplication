@@ -1,16 +1,13 @@
-// Экран «Код с пачки»: путь «на пачке нет кода» самый частый.
-//
-// Код печатают только наши обжарщики, а на полке у человека стоят чужие
-// пачки — значит кнопка этого пути обязана быть на виду, а не под сгибом.
-// Проверяется самый тесный экран, ради которого правку и делали: 360×640
-// с нижней навигацией вкладок.
+// Вкладка «Добавить»: оба способа должны быть доступны на экране 360×640.
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
 import 'package:pick_up_recipe/routing/app_router.dart';
+import 'package:pick_up_recipe/src/pages/root_page.dart';
 import 'package:pick_up_recipe/src/pages/scan_page.dart';
+import 'package:pick_up_recipe/src/themes/app_icons.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
@@ -63,18 +60,24 @@ void main() {
     return router;
   }
 
-  group('код с пачки', () {
-    testWidgets('кнопка «На пачке нет кода» видна на 360×640 без прокрутки',
-        (tester) async {
+  group('добавление пачки', () {
+    test('вкладка называется «Добавить» и отмечена плюсом', () async {
+      final ru = await AppLocalizations.delegate.load(const Locale('ru'));
+      final tab = RootScreen.tabs(ru)
+          .singleWhere((item) => item.route.routeName == ScanRoute.name);
+      expect(tab.label, 'Добавить');
+      expect(tab.icon, AppIcons.uiPlus);
+    });
+
+    testWidgets('фото и QR видны на 360×640 без прокрутки', (tester) async {
       await pumpScan(tester);
 
-      final button = find.text('На пачке нет кода');
-      expect(button, findsOneWidget);
-      expect(
-        tester.getRect(button).bottom,
-        lessThanOrEqualTo(640 - navBar),
-        reason: 'кнопка уехала под сгиб — рисунок-подсказка снова вырос',
-      );
+      expect(find.text('Добавить пачку'), findsOneWidget);
+      for (final label in ['По фото', 'По QR-коду']) {
+        final choice = find.text(label);
+        expect(choice, findsOneWidget);
+        expect(tester.getRect(choice).bottom, lessThanOrEqualTo(640 - navBar));
+      }
     });
 
     testWidgets('она коричневая, как главное действие', (tester) async {
@@ -82,7 +85,7 @@ void main() {
 
       final button = tester.widget<ElevatedButton>(
         find.ancestor(
-          of: find.text('На пачке нет кода'),
+          of: find.text('По фото'),
           matching: find.byType(ElevatedButton),
         ),
       );
@@ -118,16 +121,16 @@ void main() {
     testWidgets('кадр открывает сканер, а не форму пачки', (tester) async {
       final router = await pumpScan(tester);
 
-      await tester.tap(find.text('нажмите, чтобы навести'));
+      await tester.tap(find.text('По QR-коду'));
       await tester.pump();
 
       expect(router.pushed.single.routeName, CodeScannerRoute.name);
     });
 
-    testWidgets('«На пачке нет кода» ведёт в форму пачки', (tester) async {
+    testWidgets('«По фото» ведёт в форму пачки', (tester) async {
       final router = await pumpScan(tester);
 
-      await tester.tap(find.text('На пачке нет кода'));
+      await tester.tap(find.text('По фото'));
       await tester.pump();
 
       expect(router.pushed.single.routeName, RecognitionCameraRoute.name);
@@ -141,7 +144,7 @@ void main() {
       expect(find.textContaining('мелкий'), findsNothing);
       expect(find.textContaining('в углу пачки'), findsNothing);
       expect(
-        find.text('QR-код с пачки откроет рецепты для этого кофе'),
+        find.text('QR-код откроет рецепты для этой пачки.'),
         findsOneWidget,
       );
     });

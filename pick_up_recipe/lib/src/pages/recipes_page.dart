@@ -41,7 +41,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(recipesListProvider.notifier).load();
-      // Пачки нужны ради фото и имени обжарщика: история их не отдаёт.
+      // Пачки нужны ради фото и названия зерна: история их не отдаёт.
       // Провайдер общий с вкладкой «Пачки», лишнего запроса не выходит.
       ref.read(activePacksNotifierProvider.notifier).fetchPacks();
     });
@@ -181,6 +181,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage> {
           // группы. Поднимать все значит не поднять ни одну.
           hero: index == 0,
           first: index == 0,
+          compactLabels: true,
         );
       },
     );

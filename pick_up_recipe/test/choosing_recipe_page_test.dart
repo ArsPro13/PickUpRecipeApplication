@@ -17,7 +17,6 @@ import 'dart:convert';
 import 'package:auto_route/auto_route.dart';
 import 'package:encrypt_shared_preferences/provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -32,6 +31,7 @@ import 'package:pick_up_recipe/src/features/brew_methods/domain/brew_method.dart
 import 'package:pick_up_recipe/src/features/grinders/application/grinder_state.dart';
 import 'package:pick_up_recipe/src/features/grinders/data_sources/remote/grinder_service.dart';
 import 'package:pick_up_recipe/src/features/grinders/domain/models/grinder_model.dart';
+import 'package:pick_up_recipe/src/features/packs/domain/models/pack_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/application/state/recipes_list_state.dart';
 import 'package:pick_up_recipe/src/features/recipes/data_sources/remote/recipe_service.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_data_model.dart';
@@ -103,9 +103,14 @@ class _PacksApiClient extends ApiClient {
 /// История без сети: что положили, то и отдаёт — с теми же фильтрами пачки и
 /// прибора, что у настоящего запроса.
 class _StaticRecipeService extends RecipeService {
-  _StaticRecipeService(this.stored);
+  _StaticRecipeService(this.stored, {this.base});
 
   final List<RecipeData> stored;
+  final RecipeData? base;
+
+  @override
+  Future<RecipeData?> getBaseRecipe(String device) async =>
+      base?.device == device ? base : null;
 
   @override
   Future<List<RecipeData>?> getByParams({
@@ -269,6 +274,8 @@ void main() {
     WidgetTester tester, {
     List<RecipeData> own = const [],
     GrinderService? grinders,
+    PackData? pack,
+    RecipeData? base,
   }) async {
     // Выше телефона, чтобы обе стопки стояли на экране без прокрутки:
     // проверяется раздел, а не то, как до него долистать.
@@ -281,8 +288,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          recipeServiceProvider
-              .overrideWithValue(_StaticRecipeService([...own, ..._history])),
+          recipeServiceProvider.overrideWithValue(
+              _StaticRecipeService([...own, ..._history], base: base)),
           brewMethodServiceProvider.overrideWithValue(_MethodsService()),
           if (grinders != null)
             grinderStateProvider.overrideWith(
@@ -301,10 +308,11 @@ void main() {
               child: StackRouterScope(
                 controller: router,
                 stateHash: 0,
-                child: const ChoosingRecipePage(
+                child: ChoosingRecipePage(
                   packId: 1,
                   method: 'hario_v60',
                   methodName: 'Hario V60',
+                  pack: pack,
                 ),
               ),
             ),
@@ -319,6 +327,45 @@ void main() {
 
   List<RecipeDeck> decks(WidgetTester tester) =>
       tester.widgetList<RecipeDeck>(find.byType(RecipeDeck)).toList();
+
+  testWidgets('заголовки без пояснений, базовый рецепт открывается с пачкой',
+      (tester) async {
+    final pack = PackData(
+      packId: 1,
+      userId: '1',
+      packDate: '2026-10-20',
+      packName: 'Бразилия · Серрадо',
+      packDescriptors: null,
+      packCountry: 'Бразилия',
+      packProcessingMethod: null,
+      packImage: '',
+      packVariety: '',
+      packScaScore: 84,
+      isActive: true,
+    );
+    final base = _recipe(id: 5, packId: 0, date: '2026-10-25T08:00:00Z');
+    final router =
+        await pumpChoosing(tester, own: [_own], pack: pack, base: base);
+
+    expect(find.text('Hario V60'), findsOneWidget);
+    expect(find.text(ru.chooseRoaster), findsOneWidget);
+    expect(find.text(ru.chooseBase), findsOneWidget);
+    for (final text in [
+      pack.packName,
+      'под это зерно',
+      'из справочника',
+      'зерно не учитывает',
+    ]) {
+      expect(find.text(text), findsNothing);
+    }
+
+    await tester.tap(find.text(ru.chooseMethodRecipe));
+    await tester.pumpAndSettle();
+
+    final args = router.pushed.single.args as BrewRouteArgs;
+    expect(args.recipe, same(base));
+    expect(args.pack, same(pack));
+  });
 
   group('с прошлых пачек', () {
     testWidgets('стоят стопками вкладки «Рецепты», по стопке на пачку',
@@ -491,15 +538,10 @@ void main() {
       expect(tester.takeException(), isNull,
           reason: 'заголовок раздела с кнопкой правки не должен вылезать за '
               'экран');
-      // Пояснение уходит под название целиком, а не дробится по слову на
-      // строку в остатке ширины.
-      final note = tester.getSize(find.text(ru.chooseRoasterNote));
-      final oneLine = tester
-          .renderObject<RenderParagraph>(find.text(ru.chooseRoasterNote))
-          .getMaxIntrinsicHeight(double.infinity);
-      expect(note.height, moreOrLessEquals(oneLine, epsilon: 0.5));
       expect(tiles, findsNWidgets(4));
       expect(edit, findsOneWidget);
+      expect(tester.getRect(find.text(ru.chooseRoaster)).right,
+          lessThanOrEqualTo(tester.getRect(edit).left));
     });
 
     testWidgets('правка — значком над правым углом карточки', (tester) async {

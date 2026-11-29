@@ -62,6 +62,14 @@ android {
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
+
+        // При одном Flutter target плагины всё ещё приносят .so для всех ABI.
+        // Фильтруем их здесь, сохраняя общий versionCode для обновления APK.
+        if (project.findProperty('target-platform') == 'android-arm64' &&
+                project.findProperty('split-per-abi') != 'true') {
+            ndk.abiFilters.clear()
+            ndk.abiFilters.add('arm64-v8a')
+        }
     }
 
     signingConfigs {

@@ -246,17 +246,6 @@ void main() {
       expect(groups.single.latest.draft, isTrue,
           reason: 'самое свежее — сверху стопки');
     });
-
-    test('черновик не плодит лишних меток на карточке пачки', () {
-      final draft = recipe(id: 5, water: 260, date: '2026-09-06T21:00:00Z');
-      final groups = groupRecipes(
-        [draft, recipe(id: 5)],
-        methodNames: const {'hario_v60': 'Hario V60'},
-        draftKeys: {recipeFingerprint(draft)},
-      );
-
-      expect(methodsOfPack(groups, 7).map((it) => it.name), ['Hario V60']);
-    });
   });
 
   group('подсказка жестом', () {

@@ -147,21 +147,41 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(coffeeStateProvider);
+    final canGoBack = ModalRoute.canPopOf(context) ?? false;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-            state.pack?.packName ?? AppLocalizations.of(context).coffeeTitle),
-      ),
-      body: switch (state.status) {
-        CoffeeStatus.loading =>
-          const Center(child: CircularProgressIndicator()),
-        CoffeeStatus.notFound => _notFound(),
-        CoffeeStatus.withdrawn => _withdrawn(state),
-        CoffeeStatus.failed => _failed(state),
-        CoffeeStatus.ready => _ready(state),
+    return PopScope(
+      canPop: canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !canGoBack) _openPacks();
       },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: BackButton(
+            onPressed: canGoBack ? null : _openPacks,
+          ),
+          title: Text(
+            state.pack?.packName ?? AppLocalizations.of(context).coffeeTitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        body: switch (state.status) {
+          CoffeeStatus.loading =>
+            const Center(child: CircularProgressIndicator()),
+          CoffeeStatus.notFound => _notFound(),
+          CoffeeStatus.withdrawn => _withdrawn(state),
+          CoffeeStatus.failed => _failed(state),
+          CoffeeStatus.ready => _ready(state),
+        },
+      ),
     );
+  }
+
+  // При холодном запуске по ссылке с пачки предыдущего экрана нет.
+  void _openPacks() {
+    context.router.replaceAll([
+      const RootRoute(children: [PacksRoute()])
+    ]);
   }
 
   /// Такого кода нет (S11). Проверять символы бессмысленно — контрольный
@@ -248,12 +268,15 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
 
   Widget _ready(CoffeeState state) {
     final pack = state.pack!;
+    final origin = [pack.packCountry, pack.packVariety]
+        .where((part) => part.isNotEmpty)
+        .join(' · ');
     final descriptors = pack.packDescriptors ?? const <String>[];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.s5,
-        AppSpacing.s2,
+        AppSpacing.s4,
         AppSpacing.s5,
         AppSpacing.s8,
       ),
@@ -261,16 +284,16 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
         // Пачка на полке никуда не делась: снятие с продажи — обычный случай,
         // и рецепты остаются доступны (DECISIONS §2.3). Плашка, а не тупик.
         if (state.withdrawn) ...[
-          _WithdrawnPlate(name: pack.packName, roaster: ''),
+          const _WithdrawnPlate(name: '', roaster: ''),
           const SizedBox(height: AppSpacing.s4),
         ],
-        _PackHeader(pack: pack),
+        if (origin.isNotEmpty) Text(origin, style: context.texts.bodySmall),
         // Обещает именно обжарщик, а не мы. У пачки, заведённой руками,
         // обжарщика нет: дескрипторы в неё вписал сам человек, и выдавать их
         // за чужое обещание — неправда. Раньше блок показывался всегда, и на
         // ручной пачке в нём висел одинокий чип с обрывком слова.
         if (pack.roasterName.isNotEmpty && descriptors.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.s4),
+          if (origin.isNotEmpty) const SizedBox(height: AppSpacing.s4),
           Text(
             AppLocalizations.of(context).coffeeRoasterPromises,
             style: context.texts.bodySmall,
@@ -325,10 +348,7 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
     }
 
     return [
-      const SizedBox(height: AppSpacing.s6),
-      Text(AppLocalizations.of(context).chooseMine,
-          style: context.texts.titleMedium),
-      const SizedBox(height: AppSpacing.s3),
+      const SizedBox(height: AppSpacing.s4),
       for (var index = 0; index < decks.length; index++)
         RecipeDeck(
           // Ключ — пара «кофе + метод»: после заваривания стопки меняются
@@ -338,6 +358,7 @@ class _CoffeePageState extends ConsumerState<CoffeePage> {
           pack: pack,
           hero: index == 0,
           first: index == 0,
+          showPackInHeader: false,
         ),
     ];
   }
@@ -631,31 +652,6 @@ class _OfflineRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Шапка зерна: название, происхождение, обжарщик и оценка.
-class _PackHeader extends StatelessWidget {
-  const _PackHeader({required this.pack});
-
-  final PackData pack;
-
-  @override
-  Widget build(BuildContext context) {
-    final origin = [pack.packCountry, pack.packVariety]
-        .where((it) => it.isNotEmpty)
-        .join(' · ');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(pack.packName, style: context.texts.titleLarge),
-        if (origin.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.s1),
-          Text(origin, style: context.texts.bodySmall),
-        ],
-      ],
     );
   }
 }

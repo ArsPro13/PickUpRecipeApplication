@@ -40,7 +40,10 @@ import 'package:pick_up_recipe/src/features/recipes/domain/models/grind_descript
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_data_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_step_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/step_type_model.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_icon.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_layout.dart';
 import 'package:pick_up_recipe/src/pages/brew_page.dart';
+import 'package:pick_up_recipe/src/themes/app_icons.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,7 +76,7 @@ class _Router extends RootStackRouter {
             ),
         RatingRoute.name: (data) => AutoRoutePage<dynamic>(
               routeData: data,
-              child: const _Stub(_rating),
+              child: const AppScreen(title: _rating, showNav: false),
             ),
         RecipesRoute.name: (data) => AutoRoutePage<dynamic>(
               routeData: data,
@@ -299,6 +302,43 @@ void main() {
   BrewStatus? statusOf(RecipeData recipe) =>
       ActiveBrews.find(recipe)?.toEngine()?.snapshot().status;
 
+  testWidgets('назад из оценки возвращает все пройденные шаги', (tester) async {
+    final router = await pumpBrewing(tester);
+
+    final skip = find.text('Пропустить');
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(skip);
+      await tester.pump();
+    }
+    final rate = button('Оценить');
+    expect(rate, findsOneWidget);
+
+    await tapAndWait(tester, rate);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text(_rating), findsOneWidget);
+
+    await tapAndWait(tester, find.byTooltip('Назад'));
+    expect(find.textContaining('готово'), findsOneWidget);
+    expect(find.text('шаг 3 из 3'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppIcon && widget.asset == AppIcons.uiCheck,
+      ),
+      findsNWidgets(3),
+    );
+    expect(ActiveBrews.current.value, isEmpty);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(rate, findsOneWidget);
+    await tapAndWait(tester, rate);
+    await pressSystemBack(tester);
+    expect(rate, findsOneWidget);
+
+    await tapAndWait(tester, find.byTooltip('Назад'));
+    expect(find.text(_origin), findsOneWidget);
+    expect(router.canPop(), isFalse);
+  });
+
   group('уход с идущего заваривания', () {
     testWidgets('кнопкой телефона: уходит без вопроса, отсчёт идёт',
         (tester) async {
@@ -430,7 +470,11 @@ void main() {
 
       expect(find.text('Начать заново'), findsOneWidget);
       expect(find.text('Продолжить с этого места'), findsOneWidget);
-      expect(find.text('Считать законченным'), findsOneWidget);
+      await tapAndWait(tester, find.text('Считать законченным'));
+      expect(find.text(_rating), findsOneWidget);
+      await pressSystemBack(tester);
+      expect(button('Оценить'), findsOneWidget);
+      expect(find.text('шаг 3 из 3'), findsOneWidget);
     });
 
     testWidgets('«Начать заново» стирает запись', (tester) async {

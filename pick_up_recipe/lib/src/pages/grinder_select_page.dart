@@ -314,19 +314,31 @@ class _GrinderSelectPageState extends ConsumerState<GrinderSelectPage> {
 
   Widget _tile(Grinder grinder, GrinderHit? hit, Grinder? now) {
     final chosen = now?.id == grinder.id;
+    final enabled = _saving == null;
 
-    return AppRow(
-      label: grinder.name,
-      labelSpan: hit == null ? null : _highlight(grinder.name, hit),
-      icon: AppIcons.metricGrind,
-      onTap: _saving == null ? () => _apply(grinder, now) : null,
-      trailing: _saving == grinder.id
-          ? const SizedBox(
-              height: AppSizes.icon20,
-              width: AppSizes.icon20,
+    return Semantics(
+      button: true,
+      selected: chosen,
+      enabled: enabled,
+      child: AppRow(
+        label: grinder.name,
+        labelSpan: hit == null ? null : _highlight(grinder.name, hit),
+        icon: AppIcons.metricGrind,
+        onTap: enabled ? () => _apply(grinder, now) : null,
+        trailing: switch ((_saving == grinder.id, chosen)) {
+          (true, _) => const SizedBox.square(
+              dimension: AppSizes.icon20,
               child: CircularProgressIndicator(strokeWidth: AppStroke.thick),
-            )
-          : _ChoiceMark(chosen: chosen),
+            ),
+          (_, true) => AppIcon(
+              AppIcons.uiCheck,
+              size: AppSizes.icon20,
+              color: context.colors.primary,
+            ),
+          // Выбор происходит на месте, поэтому шеврон AppRow не нужен.
+          _ => const SizedBox.shrink(),
+        },
+      ),
     );
   }
 
@@ -424,9 +436,7 @@ class _Failure extends StatelessWidget {
 
 /// Та кофемолка, что выбрана сейчас, — отдельным блоком над списком.
 ///
-/// Это ответ на вопрос, с которым сюда приходят чаще всего: «а какая у меня
-/// стоит?» Искать её в списке из полусотни строк по одной залитой точке —
-/// работа, которой можно не делать.
+/// Её название и шкалу видно до поиска по справочнику.
 class _Current extends StatelessWidget {
   const _Current({required this.grinder});
 
@@ -495,44 +505,6 @@ class _Current extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Отметка одиночного выбора: кружок, залитый у выбранной строки.
-///
-/// Галочка тут не годится: она говорит «отмечено», то есть допускает, что
-/// отмечено может быть и несколько. Кружок говорит «выбрано одно из» —
-/// разницу видно, не читая подписей.
-class _ChoiceMark extends StatelessWidget {
-  const _ChoiceMark({required this.chosen});
-
-  final bool chosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = context.colors.primary;
-
-    return Container(
-      height: AppSizes.icon20,
-      width: AppSizes.icon20,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: chosen ? accent : context.palette.border,
-          width: chosen ? AppStroke.thick : AppStroke.thin,
-        ),
-      ),
-      child: chosen
-          ? Center(
-              child: Container(
-                height: AppSpacing.s2,
-                width: AppSpacing.s2,
-                decoration:
-                    BoxDecoration(color: accent, shape: BoxShape.circle),
-              ),
-            )
-          : null,
     );
   }
 }
