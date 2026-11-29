@@ -46,9 +46,11 @@ class DateInputField extends StatefulWidget {
     required this.labelText,
     required this.controller,
     this.onEditingFinished,
+    this.missingDateMessage,
   });
 
   final String labelText;
+  final String? missingDateMessage;
   final TextEditingController controller;
   final VoidCallback? onEditingFinished;
 
@@ -99,6 +101,7 @@ class _DateInputFieldState extends State<DateInputField> {
           style: context.texts.bodyMedium,
           decoration: InputDecoration(
             hintText: texts.packFormDateHint,
+            errorMaxLines: 2,
             // Пустое поле — тоже ответ: тогда сервер поставит сегодняшнюю.
             // Крестик возвращает к нему, не открывая барабан.
             suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -129,7 +132,7 @@ class _DateInputFieldState extends State<DateInputField> {
             // пачке. Тогда сервер поставит сегодняшнее число. Барабан
             // неверной даты не даст, но поле заполняют и снаружи — разбором
             // снимка пачки.
-            if (text.isEmpty) return null;
+            if (text.isEmpty) return widget.missingDateMessage;
             return parsePackDate(text) == null
                 ? texts.packFormDateInvalid
                 : null;

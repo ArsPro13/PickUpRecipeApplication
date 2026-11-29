@@ -38,9 +38,10 @@ class ApiClient {
   /// коду «сервер отказал» и «сервера не слышно» выглядят одинаково, а вести
   /// себя должны противоположно — первое показывают человеку, на второе
   /// достают сохранённое.
-  Future<http.Response> _send(Future<http.Response> Function() request) async {
+  Future<http.Response> _send(Future<http.Response> Function() request,
+      {Duration timeout = _timeout}) async {
     try {
-      final response = await request().timeout(_timeout);
+      final response = await request().timeout(timeout);
       NetworkStatus.markOnline();
       return response;
     } catch (error) {
@@ -57,16 +58,16 @@ class ApiClient {
     }
   }
 
-  Future<http.Response> _handleRequest(
-      Future<http.Response> Function() request) async {
-    var response = await _send(request);
+  Future<http.Response> _handleRequest(Future<http.Response> Function() request,
+      {Duration timeout = _timeout}) async {
+    var response = await _send(request, timeout: timeout);
 
     // Access-токен живёт 15 минут, и первый запрос после паузы почти всегда
     // ловит 401. Одного «обновить и повторить» достаточно; без повтора каждый
     // экран, загружающийся единожды, встречал утро пустым.
     if (response.statusCode == 401) {
       await onAuthError();
-      response = await _send(request);
+      response = await _send(request, timeout: timeout);
     }
 
     return response;
@@ -183,18 +184,17 @@ class ApiClient {
     });
   }
 
-  Future<http.Response> patchImage(
-      String endpoint, Map<String, dynamic> body) async {
-    return await _handleRequest(() async {
+  Future<http.Response> postLabelPhoto(String endpoint, List<int> image) {
+    return _handleRequest(() async {
+      final request =
+          http.MultipartRequest('POST', Uri.parse('$baseUrl$endpoint'));
       final headers = await _getAuthHeaders();
-
-      final response = await http.patch(
-        Uri.parse('${Config.packImageBaseUrl}$endpoint'),
-        headers: headers,
-        body: jsonEncode(body),
-      );
-      return response;
-    });
+      headers.remove('Content-Type'); // MultipartRequest supplies the boundary.
+      request.headers.addAll(headers);
+      request.files.add(
+          http.MultipartFile.fromBytes('image', image, filename: 'label.jpg'));
+      return http.Response.fromStream(await request.send());
+    }, timeout: const Duration(seconds: 35));
   }
 
   Future<http.Response> patch(

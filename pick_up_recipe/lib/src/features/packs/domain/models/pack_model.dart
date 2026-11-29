@@ -39,6 +39,11 @@ class PackData {
   late bool isActive;
 
   /// Имя обжарщика текстом. Пусто — пачку завели руками, без кода.
+  @JsonKey(defaultValue: '')
+  final String region;
+  @JsonKey(name: 'weight_g')
+  final int? weightGrams;
+
   @JsonKey(name: "roaster_name", defaultValue: '')
   late String roasterName;
 
@@ -52,6 +57,8 @@ class PackData {
     required this.packDate,
     required this.packName,
     required this.packDescriptors,
+    this.region = '',
+    this.weightGrams,
     required this.packCountry,
     required this.packProcessingMethod,
     required this.packImage,
@@ -73,6 +80,8 @@ class PackData {
       packName: response.packName,
       packDescriptors: response.packDescriptors,
       packCountry: response.packCountry,
+      region: response.region,
+      weightGrams: response.weightGrams,
       packProcessingMethod: response.packProcessingMethod,
       packImage: response.packImage,
       packVariety: response.packVariety,

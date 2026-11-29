@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/models/pack_recognition.dart';
 
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state_notifier.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state_notifier_impl.dart';
 
 class PackInfoFormState {
+  final PackRecognition? recognition;
+  final Map<String, String> labelDetails;
   final bool isSubmitting;
   final bool isLoading;
   final String? errorMessage;
@@ -25,6 +28,8 @@ class PackInfoFormState {
   final bool isSent;
 
   PackInfoFormState({
+    this.recognition,
+    this.labelDetails = const {},
     this.isSubmitting = false,
     this.isLoading = false,
     this.errorMessage,
@@ -46,6 +51,9 @@ class PackInfoFormState {
   /// с одним аргументом обнулял всю остальную форму: сохранить фотографию
   /// значило потерять страну и дату.
   PackInfoFormState copyWith({
+    PackRecognition? recognition,
+    Map<String, String>? labelDetails,
+    bool clearRecognition = false,
     bool? isSubmitting,
     bool? isLoading,
     String? errorMessage,
@@ -61,6 +69,8 @@ class PackInfoFormState {
     bool? isSent,
   }) {
     return PackInfoFormState(
+      recognition: clearRecognition ? null : recognition ?? this.recognition,
+      labelDetails: labelDetails ?? this.labelDetails,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       isLoading: isLoading ?? this.isLoading,
       // Сообщения об ошибках не наследуются: они про последнее действие,

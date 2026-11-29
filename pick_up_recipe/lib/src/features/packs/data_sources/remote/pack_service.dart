@@ -7,7 +7,7 @@ import 'package:pick_up_recipe/core/library_revision.dart';
 import 'package:pick_up_recipe/core/logger.dart';
 import 'package:pick_up_recipe/core/offline/offline_exception.dart';
 import 'package:pick_up_recipe/src/features/authentication/data_sources/remote/auth_service.dart';
-import 'package:pick_up_recipe/src/features/inserting_pack_info/domain/models/pack_from_image_response_model.dart';
+import 'package:pick_up_recipe/src/features/inserting_pack_info/domain/models/pack_recognition.dart';
 import 'package:pick_up_recipe/src/features/packs/domain/models/pack_model.dart';
 import 'package:pick_up_recipe/src/features/packs/domain/models/pack_request_model.dart';
 import 'package:pick_up_recipe/src/features/packs/domain/models/pack_response_model.dart';
@@ -238,39 +238,13 @@ class PackService {
     }
   }
 
-  Future<PackFromImageResponseModel?> getPackByImage(String? image) async {
-    if (image == null) {
-      throw Exception(
-          'Failed to fetch pack information by image: image is empty');
+  Future<PackRecognition> recognizeLabel(String image) async {
+    final response = await _apiClient.postLabelPhoto(
+        '/packs/recognize', base64Decode(image));
+    if (response.statusCode != 200) {
+      throw FormatException('Label recognition HTTP ${response.statusCode}');
     }
-    try {
-      final response = await _apiClient.patchImage(
-        '/recognize/images_base64?lang=rus',
-        {
-          'image1': image,
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final utf8Decoded = utf8.decode(response.bodyBytes);
-
-        final data = jsonDecode(utf8Decoded);
-
-        final PackFromImageResponseModel packResponse =
-            PackFromImageResponseModel.fromJson(data);
-
-        return packResponse;
-      } else if (response.statusCode == 401) {
-        AuthService authService = AuthService();
-        authService.refreshTokens();
-      } else {
-        throw Exception(
-            'Failed to fetch pack information by image: ${response.statusCode} ${response.reasonPhrase}');
-      }
-    } catch (e) {
-      logger.e('Error fetching pack', error: e);
-      rethrow;
-    }
-    return null;
+    return PackRecognition.fromJson(
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>);
   }
 }

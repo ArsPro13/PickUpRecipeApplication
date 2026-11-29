@@ -13,13 +13,16 @@ Future<void> writeScreenshots(Map<String, dynamic>? data) async {
   final output =
       Directory(Platform.environment['UI_SCREENSHOT_DIR'] ?? 'build/ui-check');
   await output.create(recursive: true);
-  final expected = {
-    'login-light',
-    'recipes-light',
-    'recipes-dark',
-    'brew-dark',
-    'rating-light',
-  };
+  final recognition = data?['scenario'] == 'recognition';
+  final expected = recognition
+      ? {'recognition-loading', 'recognition-fields'}
+      : {
+          'login-light',
+          'recipes-light',
+          'recipes-dark',
+          'brew-dark',
+          'rating-light',
+        };
   final brightness = <String, int>{};
   for (final image in (data?['screenshots'] as List? ?? [])) {
     final name = image['screenshotName'] as String;
@@ -38,7 +41,8 @@ Future<void> writeScreenshots(Map<String, dynamic>? data) async {
   if (expected.isNotEmpty) {
     throw StateError('Missing screenshots: $expected');
   }
-  if (brightness['recipes-light']! - brightness['recipes-dark']! < 35) {
+  if (!recognition &&
+      brightness['recipes-light']! - brightness['recipes-dark']! < 35) {
     throw StateError(
         'Recipe captures do not show distinct light and dark themes: $brightness');
   }

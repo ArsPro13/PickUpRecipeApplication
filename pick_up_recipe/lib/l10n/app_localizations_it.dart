@@ -1148,6 +1148,65 @@ class AppLocalizationsIt extends AppLocalizations {
   String get packFormTitle => 'Nuova confezione';
 
   @override
+  String get packRecognitionChooseDate =>
+      'Seleziona la data di tostatura prima di salvare.';
+
+  @override
+  String get packRecognitionAction => 'Compila dalla foto';
+
+  @override
+  String get packRecognitionConsent =>
+      'Toccando il pulsante, la foto dell’etichetta verrà inviata a RouterAI.';
+
+  @override
+  String get packRecognitionLoading => 'Lettura dell’etichetta…';
+
+  @override
+  String get packRecognitionLoadingNote =>
+      'I dettagli rilevati appariranno nei campi qui sotto.';
+
+  @override
+  String get packRecognitionReview => 'Verifica i campi compilati';
+
+  @override
+  String get packRecognitionEmpty =>
+      'Il testo è poco leggibile. Puoi compilare i campi a mano.';
+
+  @override
+  String get packRecognitionDisabled =>
+      'Il riconoscimento è disattivato. Puoi compilare i campi a mano.';
+
+  @override
+  String get packRecognitionLimit =>
+      'Limite di riconoscimenti raggiunto. Puoi compilare i campi a mano.';
+
+  @override
+  String get packRecognitionBlocked =>
+      'Il riconoscimento è disattivato per il tuo account. Puoi compilare i campi a mano.';
+
+  @override
+  String get packRecognitionError =>
+      'Impossibile leggere l’etichetta. Riprova o compila i campi a mano.';
+
+  @override
+  String get packRecognitionOther => 'Altri dati sull’etichetta';
+
+  @override
+  String get packRecognitionCandidate => 'È questo il tuo caffè?';
+
+  @override
+  String get packRecognitionLot => 'Nome del lotto';
+
+  @override
+  String get packRecognitionRoaster => 'Torrefazione';
+
+  @override
+  String get packRecognitionRoast => 'Tostatura';
+
+  @override
+  String get packRecognitionWeight => 'Peso, g';
+
+  @override
   String get packFormPhotoTitle => 'Foto dell\'etichetta';
 
   @override

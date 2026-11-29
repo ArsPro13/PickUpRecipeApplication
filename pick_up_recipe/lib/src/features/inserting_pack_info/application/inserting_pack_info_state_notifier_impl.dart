@@ -1,3 +1,4 @@
+import '../domain/models/pack_recognition.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pick_up_recipe/core/logger.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
@@ -36,6 +37,11 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
 
   @override
   Future<void> submitForm({
+    String? lotTitle,
+    int? recognitionRunId,
+    String? roaster,
+    String? roastLevel,
+    int? weightGrams,
     required String country,
     required String region,
     required int scaScore,
@@ -58,26 +64,38 @@ class PackInfoFormStateNotifierImpl extends StateNotifier<PackInfoFormState>
           // Фотография уезжает тем же base64, каким её отдал image_picker:
           // на сервере pack_image — обычный текстовый столбец.
           packImage: image ?? '',
-          // Регион в запрос отдельным полем не уходит: такого столбца на
-          // сервере нет. Он виден в имени пачки — и это всё, что мы сейчас
-          // умеем про него сохранить.
-          packName: packTitleFrom(
-            country: country,
-            region: region,
-            variety: variety,
-          ),
+          recognitionRunId: recognitionRunId,
+          region: region,
+          weightGrams: weightGrams,
+          roasterName: roaster,
+          roastLevel: roastLevel,
+          packName: lotTitle?.trim().isNotEmpty == true
+              ? lotTitle!.trim()
+              : packTitleFrom(
+                  country: country,
+                  region: region,
+                  variety: variety,
+                ),
           packProcessingMethod: processingMethod ?? [],
           packScaScore: scaScore,
           packVariety: variety,
         ),
       );
 
-      logger.i('Added pack information: $answer');
+      logger.i('Added pack ${answer.packId}');
 
       state = state.copyWith(isSubmitting: false, isSent: true);
     } catch (e) {
       state = state.copyWith(isSubmitting: false, errorMessage: e.toString());
     }
+  }
+
+  @override
+  void updateLabel(PackRecognition? result, Map<String, String> details) {
+    state = state.copyWith(
+        recognition: result,
+        clearRecognition: result == null,
+        labelDetails: details);
   }
 
   @override

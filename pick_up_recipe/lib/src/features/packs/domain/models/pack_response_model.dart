@@ -41,11 +41,18 @@ class PackResponseBodyModel {
   @JsonKey(name: "roast_level", defaultValue: '')
   late String roastLevel;
 
+  @JsonKey(defaultValue: '')
+  final String region;
+  @JsonKey(name: 'weight_g')
+  final int? weightGrams;
+
   @JsonKey(name: "roaster_name", defaultValue: '')
   late String roasterName;
 
   PackResponseBodyModel({
     required this.id,
+    this.region = '',
+    this.weightGrams,
     required this.packCountry,
     required this.packDate,
     required this.packDescriptors,

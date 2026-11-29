@@ -20,6 +20,7 @@
 // Дату обжарки и оценку SCA больше не печатают — их крутят барабаном. Группа
 // «барабаны формы» проверяет, что выбранное на барабане доезжает до сервера.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -53,6 +54,17 @@ class _FakeApiClient extends ApiClient {
   /// «Пачка не отправилась».
   int postStatus = 200;
   bool includeSuggestions = false;
+  late Completer<http.Response> photoReply;
+  int photoRequests = 0;
+
+  @override
+  Future<http.Response> postLabelPhoto(String endpoint, List<int> bytes) {
+    expect(endpoint, '/packs/recognize');
+    expect(bytes, isNotEmpty);
+    photoRequests++;
+    photoReply = Completer<http.Response>();
+    return photoReply.future;
+  }
 
   static const Map<String, dynamic> _pack = {
     'id': 1,
@@ -246,6 +258,100 @@ void main() {
   }
 
   group('форма пачки без кода', () {
+    const pixel =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jh1sAAAAASUVORK5CYII=';
+    Future<void> recognize(WidgetTester tester) async {
+      final container = await pumpForm(tester);
+      await container
+          .read(formNotifierProvider.notifier)
+          .updateImage(image: pixel);
+      await tester.pump();
+      expect(api.photoRequests, 0);
+      await tester.tap(find.text(textsOf(tester).packRecognitionAction));
+      await tester.pump();
+      expect(api.photoRequests, 1);
+      expect(find.text(textsOf(tester).packRecognitionLoadingNote),
+          findsOneWidget);
+    }
+
+    void reply(Map<String, dynamic> data) {
+      api.photoReply
+          .complete(http.Response.bytes(utf8.encode(jsonEncode(data)), 200));
+    }
+
+    testWidgets('распознавание заполняет этикетку и сохраняет ручные правки',
+        (tester) async {
+      await recognize(tester);
+      await fill(tester, 'region', 'Мой регион');
+      reply({
+        'status': 'fallback_ok',
+        'run_id': 7,
+        'fields': {
+          'title': 'Перископ Мармелада',
+          'roaster': 'Submarine',
+          'roast_level': 'filter',
+          'country': 'Бразилия',
+          'region': 'Регион модели',
+          'weight_g': 200,
+          'variety': ['Топазио', 'Катуаи'],
+          'processing': ['Твист'],
+          'descriptors': ['груша', 'яблочный сидр', 'шоколадный трюфель'],
+          'sca': 86,
+          'roast_date': '2026-11-03',
+        }
+      });
+      await tester.pump();
+      expect(textOf(tester, 'region'), 'Мой регион');
+      expect(textOf(tester, 'roast-date'), '03.11.2026');
+      expect(textOf(tester, 'variety'), 'Топазио, Катуаи');
+      await fill(tester, 'title', 'Перископ');
+      final body = await submit(tester);
+      expect(body['pack_name'], 'Перископ');
+      expect(body['recognition_run_id'], 7);
+      expect(body['weight_g'], 200);
+      expect(body['roaster_name'], 'Submarine');
+      expect(body['roast_level'], 'filter');
+      expect(body['pack_image'], pixel);
+      expect(body['pack_sca_score'], 86);
+      expect(body['pack_processing_method'], ['Твист']);
+      expect(body['pack_descriptors'],
+          ['груша', 'яблочный сидр', 'шоколадный трюфель']);
+    });
+    testWidgets('нераспознанная дата требует явного выбора', (tester) async {
+      await recognize(tester);
+      reply({
+        'status': 'ok',
+        'run_id': 12,
+        'fields': {'country': 'Кения'}
+      });
+      await tester.pump();
+      final texts = textsOf(tester);
+      final save = find.text(texts.packFormSubmit);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pump();
+      expect(api.posts, isEmpty);
+      expect(find.text(texts.packRecognitionChooseDate), findsOneWidget);
+      final today = find.text(texts.packFormToday);
+      await tester.ensureVisible(today);
+      await tester.tap(today);
+      await tester.pump();
+      expect((await submit(tester))['recognition_run_id'], 12);
+    });
+
+    testWidgets('блокировка оставляет фото и ручное сохранение',
+        (tester) async {
+      await recognize(tester);
+      reply({'status': 'blocked'});
+      await tester.pump();
+      expect(find.text(textsOf(tester).packRecognitionBlocked), findsOneWidget);
+      await fill(tester, 'country', 'Кения');
+      final body = await submit(tester);
+      expect(body['pack_country'], 'Кения');
+      expect(body['pack_image'], pixel);
+      expect(body.containsKey('recognition_run_id'), isFalse);
+    });
+
     testWidgets('форма начинается с короткой подсказки к фото', (tester) async {
       await pumpForm(tester);
 

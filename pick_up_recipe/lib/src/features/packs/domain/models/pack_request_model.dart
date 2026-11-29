@@ -1,7 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:pick_up_recipe/core/converters.dart';
-import 'package:pick_up_recipe/core/logger.dart';
 
 part 'pack_request_model.g.dart';
 
@@ -31,7 +30,23 @@ class PackRequestModel {
   @JsonKey(name: "pack_variety")
   late String packVariety;
 
+  @JsonKey(name: 'recognition_run_id', includeIfNull: false)
+  final int? recognitionRunId;
+  @JsonKey(includeIfNull: false)
+  final String? region;
+  @JsonKey(name: 'weight_g', includeIfNull: false)
+  final int? weightGrams;
+  @JsonKey(name: 'roaster_name', includeIfNull: false)
+  final String? roasterName;
+  @JsonKey(name: 'roast_level', includeIfNull: false)
+  final String? roastLevel;
+
   PackRequestModel({
+    this.recognitionRunId,
+    this.region,
+    this.weightGrams,
+    this.roasterName,
+    this.roastLevel,
     required this.packCountry,
     required this.packDate,
     required this.packDescriptors,
@@ -43,12 +58,19 @@ class PackRequestModel {
   });
 
   Map<String, dynamic> toStringMap() {
-    logger.i(convertDateToString(
-        DateFormat('dd.MM.yyyy').tryParse(packDate) ?? DateTime.now()));
+    final date = DateFormat('dd.MM.yyyy').tryParseStrict(packDate);
+    if (date == null && recognitionRunId != null) {
+      throw const FormatException(
+          'Choose the roast date before saving the recognized label.');
+    }
     return {
+      if (recognitionRunId != null) 'recognition_run_id': recognitionRunId,
+      if (region?.isNotEmpty == true) 'region': region,
+      if (weightGrams != null) 'weight_g': weightGrams,
+      if (roasterName?.isNotEmpty == true) 'roaster_name': roasterName,
+      if (roastLevel?.isNotEmpty == true) 'roast_level': roastLevel,
       'pack_country': packCountry,
-      'pack_date': convertDateToString(
-          DateFormat('dd.MM.yyyy').tryParse(packDate) ?? DateTime.now()),
+      'pack_date': convertDateToString(date ?? DateTime.now()),
       'pack_descriptors': packDescriptors,
       'pack_image': packImage,
       'pack_name': packName,

@@ -1144,6 +1144,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packFormTitle => 'New pack';
 
   @override
+  String get packRecognitionChooseDate => 'Choose a roast date before saving.';
+
+  @override
+  String get packRecognitionAction => 'Fill from photo';
+
+  @override
+  String get packRecognitionConsent =>
+      'Tapping the button sends the label photo to RouterAI.';
+
+  @override
+  String get packRecognitionLoading => 'Reading the label…';
+
+  @override
+  String get packRecognitionLoadingNote =>
+      'The details we find will appear in the fields below.';
+
+  @override
+  String get packRecognitionReview => 'Review the filled fields';
+
+  @override
+  String get packRecognitionEmpty =>
+      'Little text was readable. You can fill in the fields manually.';
+
+  @override
+  String get packRecognitionDisabled =>
+      'Recognition is turned off. You can fill in the fields manually.';
+
+  @override
+  String get packRecognitionLimit =>
+      'Recognition limit reached. You can fill in the fields manually.';
+
+  @override
+  String get packRecognitionBlocked =>
+      'Recognition is turned off for your account. You can fill in the fields manually.';
+
+  @override
+  String get packRecognitionError =>
+      'Could not read the label. Try again or fill in the fields manually.';
+
+  @override
+  String get packRecognitionOther => 'Also on the label';
+
+  @override
+  String get packRecognitionCandidate => 'Is this your pack?';
+
+  @override
+  String get packRecognitionLot => 'Lot name';
+
+  @override
+  String get packRecognitionRoaster => 'Roaster';
+
+  @override
+  String get packRecognitionRoast => 'Roast';
+
+  @override
+  String get packRecognitionWeight => 'Weight, g';
+
+  @override
   String get packFormPhotoTitle => 'Label photo';
 
   @override

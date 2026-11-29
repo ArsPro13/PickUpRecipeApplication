@@ -5,10 +5,12 @@
 // жила по своим правилам: половина подписей по-английски, свои скругления,
 // свой выпадающий список и старая кнопка из другого набора.
 //
-// Поля «Название» здесь нет: владелец назвал его непонятным. Имя пачки
-// собирается из страны и региона — см. domain/pack_title.dart.
+// При ручном вводе имя пачки собирается из страны и региона. После чтения
+// этикетки можно уточнить распознанное название лота.
 
 import 'package:flutter/foundation.dart';
+import 'package:pick_up_recipe/src/features/inserting_pack_info/domain/models/pack_recognition.dart';
+import 'package:pick_up_recipe/src/features/packs/data_sources/remote/pack_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,6 +47,15 @@ class _InsertingPackInfoWidgetState
   final TextEditingController _scaScoreController = TextEditingController();
   final TextEditingController _varietyController = TextEditingController();
 
+  final _lot = TextEditingController();
+  final _roaster = TextEditingController();
+  final _roast = TextEditingController();
+  final _weight = TextEditingController();
+  final _filled = <String, String>{};
+  final _filledLists = <String, List<String>>{};
+  PackRecognition? _recognition;
+  bool _reading = false;
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
   /// Снимок значений, которыми поля уже заполнены. Пока он не изменился,
@@ -56,11 +67,17 @@ class _InsertingPackInfoWidgetState
     super.initState();
     _descriptorControllers.add(TextEditingController());
     _processingMethodControllers.add(TextEditingController());
-    _seedFields(ref.read(formNotifierProvider));
+    final form = ref.read(formNotifierProvider);
+    _recognition = form.recognition;
+    _lot.text = form.labelDetails['title'] ?? '';
+    _roaster.text = form.labelDetails['roaster'] ?? '';
+    _roast.text = form.labelDetails['roast_level'] ?? '';
+    _weight.text = form.labelDetails['weight_g'] ?? '';
+    _seedFields(form);
   }
 
   /// Заполнить поля тем, что пришло в состояние извне, — например, разобранным
-  /// с фотографии пачки, когда распознавание вернут.
+  /// с фотографии пачки.
   ///
   /// Раньше это делалось на каждой перерисовке, и отсюда бралась «м» на
   /// карточке пачки: форма клала в состояние текст поля на каждое нажатие
@@ -134,6 +151,9 @@ class _InsertingPackInfoWidgetState
     for (final controller in _processingMethodControllers) {
       controller.dispose();
     }
+    for (final controller in [_lot, _roaster, _roast, _weight]) {
+      controller.dispose();
+    }
     _countryInputController.dispose();
     _regionInputController.dispose();
     _dateInputController.dispose();
@@ -173,7 +193,116 @@ class _InsertingPackInfoWidgetState
     WidgetsBinding.instance.addPostFrameCallback((_) => removed.dispose());
   }
 
+  Future<void> _readLabel() async {
+    final image = ref.read(formNotifierProvider).image;
+    if (image == null || _reading) return;
+    setState(() => _reading = true);
+    PackRecognition result;
+    try {
+      result = await PackService().recognizeLabel(image);
+    } catch (_) {
+      result = const PackRecognition('error');
+    }
+    if (!mounted) return;
+    setState(() {
+      _reading = false;
+      _recognition = result;
+      if (result.succeeded) _applyLabel(result.fields);
+      _keepLabel();
+    });
+  }
+
+  // Only replace a value we filled, or one that is still empty. This also
+  // preserves text being edited while the remote request is in flight.
+  void _applyLabel(Map<String, dynamic> fields,
+      {bool chooseCandidate = false}) {
+    void fill(String key, TextEditingController controller, String text) {
+      if (chooseCandidate ||
+          controller.text.isEmpty ||
+          controller.text == _filled[key]) {
+        controller.text = text;
+        _filled[key] = text;
+      } else {
+        _filled.remove(key);
+      }
+    }
+
+    void fillList(String key, List<TextEditingController> controllers) {
+      final current = _valuesOf(controllers);
+      if (chooseCandidate ||
+          current.isEmpty ||
+          listEquals(current, _filledLists[key])) {
+        final values = PackRecognition.words(fields[key]);
+        _seedList(controllers, values);
+        _filledLists[key] = values;
+      } else {
+        _filledLists.remove(key);
+      }
+    }
+
+    final date = DateTime.tryParse(fields['roast_date']?.toString() ?? '');
+    final day = date == null
+        ? ''
+        : '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+    fill('country', _countryInputController,
+        fields['country']?.toString() ?? '');
+    fill('region', _regionInputController, fields['region']?.toString() ?? '');
+    fill('roast_date', _dateInputController, day);
+    final score = fields['sca'] as num?;
+    fill(
+        'sca',
+        _scaScoreController,
+        score != null &&
+                score == score.roundToDouble() &&
+                score >= 70 &&
+                score <= 100
+            ? score.toInt().toString()
+            : '');
+    fill('variety', _varietyController,
+        PackRecognition.words(fields['variety']).join(', '));
+    fill('title', _lot, fields['title']?.toString() ?? '');
+    fill('roaster', _roaster, fields['roaster']?.toString() ?? '');
+    fill('roast_level', _roast, fields['roast_level']?.toString() ?? '');
+    fill('weight_g', _weight, fields['weight_g']?.toString() ?? '');
+    fillList('descriptors', _descriptorControllers);
+    fillList('processing', _processingMethodControllers);
+    _commitFields();
+  }
+
+  void _keepLabel() {
+    ref.read(formNotifierProvider.notifier).updateLabel(_recognition, {
+      'title': _lot.text,
+      'roaster': _roaster.text,
+      'roast_level': _roast.text,
+      'weight_g': _weight.text,
+    });
+  }
+
+  void _replacePhoto() {
+    setState(() {
+      _applyLabel({});
+      _recognition = null;
+      _keepLabel();
+    });
+  }
+
+  void _useCandidate(Map<String, dynamic> pack) {
+    setState(() => _applyLabel({
+          'title': pack['pack_name'], 'roaster': pack['roaster_name'],
+          'roast_level': pack['roast_level'], 'country': pack['pack_country'],
+          'region': pack['region'], 'weight_g': pack['weight_g'],
+          'variety': pack['pack_variety'],
+          'processing': pack['pack_processing_method'],
+          'descriptors': pack['pack_descriptors'],
+          'sca': pack['pack_sca_score'],
+          // The photo shows this bag's roast date, even when the lot is known.
+          'roast_date': _recognition?.fields['roast_date'],
+        }, chooseCandidate: true));
+    _keepLabel();
+  }
+
   void _onSubmitTap() async {
+    if (_reading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     // Сначала собираем набранное: последнее поле человек мог не закрыть —
@@ -181,6 +310,12 @@ class _InsertingPackInfoWidgetState
     _commitFields();
 
     await ref.read(formNotifierProvider.notifier).submitForm(
+          recognitionRunId:
+              _recognition?.succeeded == true ? _recognition?.runId : null,
+          lotTitle: _lot.text,
+          roaster: _roaster.text.trim(),
+          roastLevel: _roast.text.trim(),
+          weightGrams: int.tryParse(_weight.text.trim()),
           country: _countryInputController.text.trim(),
           region: _regionInputController.text.trim(),
           scaScore: int.tryParse(_scaScoreController.text.trim()) ?? 0,
@@ -200,6 +335,16 @@ class _InsertingPackInfoWidgetState
     // Подсказки — из справочников кабинета. Ни одна из пяти загрузок не
     // обязана удаться: пустой список означает поле без подсказок, а не
     // сломанную форму, и в этом виде она работала до появления словарей.
+    String marked(String label, String key, TextEditingController controller) =>
+        controller.text.isNotEmpty && _filled[key] == controller.text
+            ? '$label ✓'
+            : label;
+    String markedGroup(String label, String key,
+            List<TextEditingController> controllers) =>
+        _valuesOf(controllers).isNotEmpty &&
+                listEquals(_filledLists[key], _valuesOf(controllers))
+            ? '$label ✓'
+            : label;
     final locale = Localizations.localeOf(context);
     final english = locale.languageCode != 'ru';
     List<String> hints(String kind) => termLabels(
@@ -224,16 +369,65 @@ class _InsertingPackInfoWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const InsertingPackInfoCameraWidget(),
+          InsertingPackInfoCameraWidget(
+              recognition: _recognition,
+              reading: _reading,
+              onRead: _readLabel,
+              onReplace: _replacePhoto),
+          if (_recognition?.candidates.isNotEmpty == true) ...[
+            SectionTitle(texts.packRecognitionCandidate),
+            for (final candidate in _recognition!.candidates)
+              AppButton(
+                  label: [candidate['pack_name'], candidate['roaster_name']]
+                      .whereType<String>()
+                      .where((s) => s.isNotEmpty)
+                      .join(' · '),
+                  kind: AppButtonKind.secondary,
+                  onPressed: () => _useCandidate(candidate)),
+          ],
           const SizedBox(height: AppSpacing.s5),
           HeroSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_recognition?.succeeded == true ||
+                    [_lot, _roaster, _roast, _weight]
+                        .any((field) => field.text.isNotEmpty))
+                  for (final (key, label, controller) in [
+                    ('title', texts.packRecognitionLot, _lot),
+                    ('roaster', texts.packRecognitionRoaster, _roaster),
+                    ('roast_level', texts.packRecognitionRoast, _roast),
+                    ('weight_g', texts.packRecognitionWeight, _weight),
+                  ]) ...[
+                    TextInputWithHints(
+                        key: ValueKey(key),
+                        hintsArray: const [],
+                        labelText: marked(label, key, controller),
+                        controller: controller,
+                        onEditingFinished: _keepLabel,
+                        keyboardType: key == 'weight_g'
+                            ? TextInputType.number
+                            : TextInputType.text,
+                        validator: key == 'weight_g'
+                            ? (v) {
+                                final grams = int.tryParse(v ?? '');
+                                if (v == null ||
+                                    v.isEmpty ||
+                                    (grams != null &&
+                                        grams > 0 &&
+                                        grams <= 100000)) {
+                                  return null;
+                                }
+                                return texts.packRecognitionWeight;
+                              }
+                            : null),
+                    const SizedBox(height: AppSpacing.s4),
+                  ],
                 TextInputWithHints(
                   key: const ValueKey('country'),
                   hintsArray: possibleCountries,
-                  labelText: texts.packFormCountry,
+                  labelText: marked(texts.packFormCountry, 'country',
+                      _countryInputController),
                   hintText: texts.packFormCountryHint,
                   controller: _countryInputController,
                   onEditingFinished: _commitFields,
@@ -245,7 +439,8 @@ class _InsertingPackInfoWidgetState
                 TextInputWithHints(
                   key: const ValueKey('region'),
                   hintsArray: possibleRegions,
-                  labelText: texts.packFormRegion,
+                  labelText: marked(
+                      texts.packFormRegion, 'region', _regionInputController),
                   hintText: texts.packFormRegionHint,
                   controller: _regionInputController,
                   onEditingFinished: _commitFields,
@@ -254,7 +449,8 @@ class _InsertingPackInfoWidgetState
                 TextInputWithHints(
                   key: const ValueKey('variety'),
                   hintsArray: possibleVariety,
-                  labelText: texts.packFormVariety,
+                  labelText: marked(
+                      texts.packFormVariety, 'variety', _varietyController),
                   hintText: texts.packFormVarietyHint,
                   controller: _varietyController,
                   onEditingFinished: _commitFields,
@@ -263,7 +459,8 @@ class _InsertingPackInfoWidgetState
                 NumberInput(
                   key: const ValueKey('sca'),
                   controller: _scaScoreController,
-                  labelText: texts.packFormScaScore,
+                  labelText: marked(
+                      texts.packFormScaScore, 'sca', _scaScoreController),
                   hintText: '86',
                   minimalPercentageNumber: 70,
                   onEditingFinished: _commitFields,
@@ -271,7 +468,11 @@ class _InsertingPackInfoWidgetState
                 const SizedBox(height: AppSpacing.s4),
                 DateInputField(
                   key: const ValueKey('roast-date'),
-                  labelText: texts.packFormRoastDate,
+                  missingDateMessage: _recognition?.succeeded == true
+                      ? texts.packRecognitionChooseDate
+                      : null,
+                  labelText: marked(texts.packFormRoastDate, 'roast_date',
+                      _dateInputController),
                   controller: _dateInputController,
                   onEditingFinished: _commitFields,
                 ),
@@ -279,7 +480,8 @@ class _InsertingPackInfoWidgetState
             ),
           ),
           _listSection(
-            title: texts.packFormDescriptors,
+            title: markedGroup(texts.packFormDescriptors, 'descriptors',
+                _descriptorControllers),
             keyPrefix: 'descriptor',
             controllers: _descriptorControllers,
             hints: possibleDescriptors,
@@ -289,7 +491,8 @@ class _InsertingPackInfoWidgetState
             colored: true,
           ),
           _listSection(
-            title: texts.packFormProcessing,
+            title: markedGroup(texts.packFormProcessing, 'processing',
+                _processingMethodControllers),
             keyPrefix: 'processing',
             controllers: _processingMethodControllers,
             hints: possibleProcessingMethods,
@@ -306,7 +509,7 @@ class _InsertingPackInfoWidgetState
             label: texts.packFormSubmit,
             icon: AppIcons.uiCheck,
             loading: state.isSubmitting,
-            onPressed: _onSubmitTap,
+            onPressed: _reading ? null : _onSubmitTap,
           ),
         ],
       ),
