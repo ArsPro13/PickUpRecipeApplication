@@ -307,7 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabRecipes => 'Recipes';
 
   @override
-  String get tabScan => 'Scan';
+  String get tabScan => 'Add';
 
   @override
   String get tabProfile => 'Profile';
@@ -361,19 +361,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseRoaster => 'From the roaster';
 
   @override
-  String get chooseRoasterNote => 'made for this coffee';
-
-  @override
   String get chooseBase => 'Basic';
 
   @override
-  String get chooseBaseNote => 'from the reference book';
-
-  @override
   String get chooseMethodRecipe => 'The method\'s recipe';
-
-  @override
-  String get chooseMethodRecipeNote => 'does not account for the coffee';
 
   @override
   String get chooseMine => 'Your recipes';
@@ -599,17 +590,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanTitle => 'The code from the pack';
 
   @override
-  String get scanOpenCamera => 'Open the camera';
+  String get scanOpenCamera => 'Scan QR code';
 
   @override
-  String get scanTapToAim => 'tap to aim';
+  String get scanTapToAim => 'By QR code';
 
   @override
-  String get scanHint =>
-      'The QR code on the pack opens the recipes for this coffee';
+  String get scanHint => 'Scan the QR code to see this pack’s recipes.';
 
   @override
-  String get scanNoCode => 'There is no code on the pack';
+  String get packAddTitle => 'Add a pack';
+
+  @override
+  String get packAddFromPhoto => 'From a photo';
 
   @override
   String get scannerAim => 'Point the camera at the QR code on the pack';
@@ -1148,27 +1141,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateParamDose => 'Dose';
 
   @override
-  String get packFormTitle => 'A pack without a code';
+  String get packFormTitle => 'New pack';
 
   @override
-  String get packFormIntro =>
-      'Type in what is printed on the pack. Only the country is required — the name is built from it and the region.';
+  String get packFormPhotoTitle => 'Label photo';
 
   @override
-  String get packFormPhotoTitle => 'Photograph the pack';
+  String get packFormPhotoNote => 'Take a close-up of the label without glare.';
 
   @override
-  String get packFormPhotoNote =>
-      'The photo is kept with the pack — that is how you will recognize it in the list';
-
-  @override
-  String get packFormPhotoTake => 'Take a photo';
+  String get packFormPhotoTake => 'Camera';
 
   @override
   String get packFormPhotoRetake => 'Retake';
 
   @override
-  String get packFormPhotoFromGallery => 'From the gallery';
+  String get packFormPhotoFromGallery => 'Gallery';
 
   @override
   String get packFormPhotoFailed => 'The photo did not work out — try again';
@@ -1184,7 +1172,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without a country there is nothing to name the pack after';
 
   @override
-  String get packFormRegion => 'Region — if you know it';
+  String get packFormRegion => 'Region';
 
   @override
   String get packFormRegionHint => 'Cerrado';
@@ -1208,18 +1196,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packFormDateInvalid => 'There is no such date';
 
   @override
-  String get packFormDateEmptyNote =>
-      'Do not know it — leave it empty and we will put today\'s date';
-
-  @override
   String get packFormToday => 'Today';
 
   @override
   String get packFormDescriptors => 'Descriptors';
-
-  @override
-  String get packFormDescriptorsNote =>
-      'How it smells and tastes — one word per line';
 
   @override
   String packFormDescriptorNumbered(int number) {
@@ -1236,10 +1216,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packFormProcessing => 'Processing method';
 
   @override
-  String get packFormProcessingNote =>
-      'Usually printed on the pack next to the variety';
-
-  @override
   String packFormProcessingNumbered(int number) {
     return 'Processing $number';
   }
@@ -1254,7 +1230,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packFormRemoveLine => 'Remove the line';
 
   @override
-  String get packFormSubmit => 'Send';
+  String get packFormSubmit => 'Save pack';
 
   @override
   String get packFormSubmitFailed => 'The pack was not sent';

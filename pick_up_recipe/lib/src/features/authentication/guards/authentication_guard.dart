@@ -34,12 +34,7 @@ class AuthGuard extends AutoRouteGuard {
       return;
     }
 
-    // redirect, а не push: push оставляет переход неразрешённым, и навигатор
-    // застревает — под экраном входа остаётся пустой корень, а если экран
-    // входа почему-то не открылся, человек видит пустоту и всё.
-    //
-    // redirect и уводит на вход, и закрывает исходный переход: когда экран
-    // входа отпустят, обещание выполнится, и человек попадёт туда, куда шёл.
-    resolver.redirect(const AuthWelcomeRoute());
+    final signedIn = await resolver.redirect<dynamic>(const AuthWelcomeRoute());
+    resolver.next(signedIn == true);
   }
 }

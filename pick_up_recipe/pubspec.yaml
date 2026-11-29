@@ -3,7 +3,7 @@ description: "Flutter coffee application"
 
 publish_to: 'none'
 
-version: 1.0.10+11
+version: 1.0.11+12
 
 environment:
   sdk: '>=3.3.4 <4.0.0'
@@ -36,6 +36,8 @@ dependencies:
   mobile_scanner: ^7.3.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   # Только ради тестов офлайна: очередь и кэш живут в настройках, а без
@@ -45,6 +47,11 @@ dev_dependencies:
   flutter_lints: ^3.0.2
   json_serializable: ^6.8.0
   auto_route_generator: ^8.0.0
+
+# mobile_scanner's browser camera constraints require web 1.x. auto_route 8.3's
+# web adapter uses window.history, also available in 1.1.1. Revisit on router upgrade.
+dependency_overrides:
+  web: 1.1.1
 
 flutter:
   uses-material-design: true

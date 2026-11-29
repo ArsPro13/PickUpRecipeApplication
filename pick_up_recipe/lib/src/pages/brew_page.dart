@@ -182,6 +182,8 @@ class _BrewPageState extends ConsumerState<BrewPage>
   /// Отложенный переход на оценку. Отдельно от тикера: тикер уже остановлен,
   /// когда этот заведён.
   Timer? _toRating;
+  bool _ratingOffered = false;
+  bool _openingRating = false;
 
   /// Живой снимок для тех, кому нужен каждый кадр. Линия по периметру рамки
   /// перерисовывается по нему напрямую, не перестраивая ни одного виджета:
@@ -464,10 +466,13 @@ class _BrewPageState extends ConsumerState<BrewPage>
   /// Кнопка «Оценить» остаётся: она для тех, кто не хочет ждать эти две
   /// секунды, и для случая, когда заваривание закончили пропуском шагов.
   void _scheduleRating() {
-    if (_toRating != null) return;
+    if (_ratingOffered || _toRating != null) return;
+    ScreenWake.keepAwake(false);
     _toRating = Timer(const Duration(seconds: 2), () {
+      _toRating = null;
+      _ratingOffered = true;
       if (!mounted) return;
-      _rate();
+      unawaited(_rate());
     });
   }
 
@@ -764,20 +769,30 @@ class _BrewPageState extends ConsumerState<BrewPage>
     _applyWater(water);
   }
 
-  /// Уводит на оценку. Заменяет экран, а не кладёт поверх: возвращаться
-  /// к отыгранному таймеру некуда, а «назад» из оценки должно вести в список.
-  ///
-  /// Заваривали пересчитанный или справочный — оцениваем версию, сохранённую
-  /// со стартом: оценка описывает то, что было в чашке, а не исходные 250 мл,
-  /// и ложится на свой рецепт, а не на общий.
+  /// Открывает оценку поверх завершённого рецепта, сохраняя его шаги.
   Future<void> _rate() async {
-    final saved = await (_savedVersion ?? Future<RecipeData?>.value());
-    if (!mounted) return;
-    // Дальше — оценка: заваривание больше не идёт, и плашке о нём сказать
-    // нечего. Недописанную оценку подхватит уже её собственная плашка.
-    _forget();
-    context.router.replace(
-        RatingRoute(recipe: saved ?? widget.recipe, pack: widget.pack));
+    if (_openingRating ||
+        !_snapshot.isFinished ||
+        ModalRoute.isCurrentOf(context) != true) {
+      return;
+    }
+    _openingRating = true;
+    _ratingOffered = true;
+    _toRating?.cancel();
+    _toRating = null;
+    ScreenWake.keepAwake(false);
+
+    try {
+      final saved = await _savedVersion;
+      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+      _forget();
+      await context.router.push(RatingRoute(
+        recipe: copyRecipe(saved ?? widget.recipe),
+        pack: widget.pack,
+      ));
+    } finally {
+      _openingRating = false;
+    }
   }
 
   /// Правка рецепта. Отдельного экрана рецепта больше нет — этот и есть
@@ -842,7 +857,10 @@ class _BrewPageState extends ConsumerState<BrewPage>
           _refresh();
         },
         onFinish: () {
-          setState(() => _showResume = false);
+          _engine.finish();
+          _showResume = false;
+          _refresh();
+          _remember();
           _rate();
         },
       ),
@@ -915,7 +933,8 @@ class _BrewPageState extends ConsumerState<BrewPage>
     );
 
     final texts = AppLocalizations.of(context);
-    final current = steps[_snapshot.stepIndex.clamp(0, steps.length - 1)];
+    final currentIndex = _snapshot.stepIndex.clamp(0, steps.length - 1);
+    final current = steps[currentIndex];
     final params = _params(texts);
     final template = _template;
     final deviceState = template == BrewTemplate.valve ? _deviceState() : '';
@@ -971,7 +990,7 @@ class _BrewPageState extends ConsumerState<BrewPage>
             ? null
             : _ParamsStrip(
                 params: params,
-                step: texts.brewStepOf(_snapshot.stepIndex + 1, steps.length),
+                step: texts.brewStepOf(currentIndex + 1, steps.length),
                 // Помол — единственное из четырёх чисел, которое зависит не
                 // от рецепта, а от кофемолки человека. Уходить за ней на
                 // вкладку профиля посреди пролива невозможно: вода уже в
@@ -1878,9 +1897,11 @@ class _BrewFrame extends StatelessWidget {
     final hint = _isPrep ? params.prepHint : _subtitle(texts);
     final central = _centralValue(texts);
 
-    return AspectRatio(
-      aspectRatio: 350 / 200,
-      child: Container(
+    return LayoutBuilder(
+      builder: (context, constraints) => Container(
+        width: constraints.maxWidth,
+        constraints:
+            BoxConstraints(minHeight: constraints.maxWidth * 200 / 350),
         decoration: BoxDecoration(
           color: context.colors.secondaryContainer,
           borderRadius: AppRadius.large,

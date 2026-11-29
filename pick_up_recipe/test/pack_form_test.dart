@@ -2,8 +2,8 @@
 //
 // Здесь проверяется то, на что жаловался владелец: набор — это процесс, а не
 // поток значений; на экране не должно быть английского; поля «Название» нет,
-// а «Регион» есть; дата доезжает до сервера; следующее поле появляется по
-// кнопке, а не само.
+// а «Регион» есть; дата доезжает до сервера; выбор подсказки открывает
+// следующую строку списка.
 //
 // Про «м» на карточке пачки: форма клала в состояние текст поля на каждое
 // нажатие клавиши, а следующая перерисовка возвращала огрызок обратно в поле.
@@ -22,17 +22,22 @@
 
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:pick_up_recipe/core/api_client.dart';
+import 'package:pick_up_recipe/core/converters.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/application/inserting_pack_info_state.dart';
 import 'package:pick_up_recipe/src/features/inserting_pack_info/presentation/inserting_pack_info_widget.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_kit.dart';
 import 'package:pick_up_recipe/src/general_widgets/app_wheel.dart';
+import 'package:pick_up_recipe/src/general_widgets/descriptor_chip.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 
 /// Клиент, который не ходит в сеть и запоминает, что у него просили отправить.
@@ -47,6 +52,7 @@ class _FakeApiClient extends ApiClient {
   /// Чем сервер отвечает на отправку пачки. Не 200 — форма показывает плашку
   /// «Пачка не отправилась».
   int postStatus = 200;
+  bool includeSuggestions = false;
 
   static const Map<String, dynamic> _pack = {
     'id': 1,
@@ -67,7 +73,20 @@ class _FakeApiClient extends ApiClient {
     Map<String, String> queryParams, {
     required String cacheKey,
   }) async {
-    return http.Response('[]', 200);
+    final items = includeSuggestions
+        ? switch ((endpoint, queryParams['kind'])) {
+            ('/reference/flavor_descriptors', _) => const [
+                {'slug': 'blueberry', 'name': 'черника'},
+                {'slug': 'apple', 'name': 'яблоко'},
+              ],
+            ('/reference/terms', 'processing') => const [
+                {'slug': 'natural', 'name': 'натуральная'},
+              ],
+            _ => const [],
+          }
+        : const [];
+    return http.Response(jsonEncode(items), 200,
+        headers: const {'content-type': 'application/json; charset=utf-8'});
   }
 
   @override
@@ -122,6 +141,12 @@ void _expectNoCyrillic(WidgetTester tester) {
 }
 
 void main() {
+  test('фото кодируется и без пути к локальному файлу', () async {
+    final picked = XFile.fromData(Uint8List.fromList([0, 1, 2, 3]));
+
+    expect(await convertXFileToBase64(picked), 'AAECAw==');
+  });
+
   late _FakeApiClient api;
 
   setUp(() async {
@@ -134,7 +159,7 @@ void main() {
     WidgetTester tester, {
     Locale locale = const Locale('ru'),
   }) async {
-    // Окно выше обычного: форма длинная, а кнопка «Отправить» нужна нажимаемой.
+    // Окно выше обычного, чтобы вся форма была доступна для тестов.
     tester.view.physicalSize = const Size(400, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -221,6 +246,33 @@ void main() {
   }
 
   group('форма пачки без кода', () {
+    testWidgets('форма начинается с короткой подсказки к фото', (tester) async {
+      await pumpForm(tester);
+
+      expect(find.textContaining('Впишите, что написано'), findsNothing);
+      expect(find.text('Фото этикетки'), findsOneWidget);
+      expect(find.text('Снимите этикетку крупно, без бликов.'), findsOneWidget);
+      expect(find.text('Камера'), findsOneWidget);
+      expect(find.text('Галерея'), findsOneWidget);
+      expect(find.text('Сохранить пачку'), findsOneWidget);
+    });
+
+    testWidgets('у даты, региона и списков нет лишних пояснений',
+        (tester) async {
+      await pumpForm(tester);
+
+      expect(find.text('Регион'), findsOneWidget);
+      expect(find.text('Сегодня'), findsOneWidget);
+      for (final text in [
+        'Не знаете — оставьте пустым, поставим сегодняшнюю',
+        'Регион — если знаете',
+        'Чем пахнет и какой на вкус — по слову в строке',
+        'Обычно написан на пачке рядом с сортом',
+      ]) {
+        expect(find.text(text), findsNothing);
+      }
+    });
+
     testWidgets('посимвольный набор не кладёт в дескрипторы огрызки слова',
         (tester) async {
       final container = await pumpForm(tester);
@@ -304,8 +356,9 @@ void main() {
       await pumpForm(tester);
 
       await fill(tester, 'descriptor-0', 'малина');
-      await tester.ensureVisible(find.text('Отправить'));
-      await tester.tap(find.text('Отправить'));
+      final button = find.text(textsOf(tester).packFormSubmit);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
       await tester.pump();
 
       expect(api.posts, isEmpty);
@@ -357,7 +410,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('следующее поле появляется по кнопке, а не само',
+    testWidgets('при наборе поле само не появляется, кнопка добавляет строку',
         (tester) async {
       await pumpForm(tester);
 
@@ -374,6 +427,41 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(const ValueKey('descriptor-1')), findsOneWidget);
+    });
+
+    testWidgets('выбор подсказки добавляет одну пустую строку в нужный список',
+        (tester) async {
+      api.includeSuggestions = true;
+      await pumpForm(tester);
+      await fill(tester, 'country', 'Бразилия');
+
+      Future<void> pick(String key, String prefix, Finder suggestion) async {
+        await tester.enterText(fieldByKey(key), prefix);
+        await tester.pump();
+        await tester.ensureVisible(suggestion);
+        await tester.tap(suggestion);
+        await tester.pump();
+      }
+
+      final blueberry = find.widgetWithText(DescriptorChip, 'черника');
+      await pick('descriptor-0', 'чер', blueberry);
+      expect(textOf(tester, 'descriptor-1'), isEmpty);
+      expect(fieldByKey('processing-1'), findsNothing);
+
+      await pick(
+          'descriptor-0', 'яб', find.widgetWithText(DescriptorChip, 'яблоко'));
+      expect(fieldByKey('descriptor-2'), findsNothing);
+      await pick('descriptor-1', 'чер', blueberry);
+      expect(textOf(tester, 'descriptor-2'), isEmpty);
+
+      await pick(
+          'processing-0', 'нат', find.widgetWithText(AppChip, 'натуральная'));
+      expect(textOf(tester, 'processing-1'), isEmpty);
+      expect(fieldByKey('processing-2'), findsNothing);
+
+      final body = await submit(tester);
+      expect(body['pack_descriptors'], ['яблоко', 'черника']);
+      expect(body['pack_processing_method'], ['натуральная']);
     });
 
     testWidgets('на английской локали форма не рисует кириллицу',
@@ -416,7 +504,7 @@ void main() {
 
     testWidgets('перевод не задел разбор даты: 09.09.2026 доезжает как раньше',
         (tester) async {
-      // Подпись поля и пояснение под ним переведены, а маска — нет: точки и
+      // Подпись поля переведена, а маска — нет: точки и
       // порядок частей читает pack_request_model, и от них зависит, доедет ли
       // набранная дата или сервер молча поставит сегодняшнюю.
       //

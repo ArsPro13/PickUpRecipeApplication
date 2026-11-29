@@ -7,6 +7,7 @@
 // рецептом (стопка листается, а виджет держит первую версию); нажатие на неё
 // заодно пускает таймер, потому что тап проваливается в карточку под кнопкой.
 
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:auto_route/auto_route.dart';
@@ -91,12 +92,16 @@ class _EmptyMethodService extends BrewMethodService {
 /// Справочник с одним френч-прессом из семьи иммерсии — той, что до
 /// 15.11.2026 красила значок в шапке стопки в зелёный.
 class _ImmersionMethodService extends BrewMethodService {
+  _ImmersionMethodService({this.name = 'Френч-пресс'});
+
+  final String name;
+
   @override
-  Future<List<BrewMethod>> getMethods() async => const [
+  Future<List<BrewMethod>> getMethods() async => [
         BrewMethod(
           id: 5,
           slug: 'french_press',
-          name: 'Френч-пресс',
+          name: name,
           iconKey: 'french_press',
           groupId: 2,
         ),
@@ -119,12 +124,24 @@ class _SilentApiClient extends ApiClient {
 
   static Future<void> _nothing() async {}
 
+  Map<String, Object>? pack;
+
   @override
   Future<http.Response> getCached(
     String endpoint,
     Map<String, String> queryParams, {
     required String cacheKey,
   }) async {
+    final fixture = pack;
+    if (endpoint == '/packs' &&
+        fixture != null &&
+        queryParams['id'] == '${fixture['id']}') {
+      return http.Response(
+        jsonEncode(fixture),
+        200,
+        headers: const {'content-type': 'application/json; charset=utf-8'},
+      );
+    }
     return http.Response('[]', 200);
   }
 }
@@ -234,6 +251,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late AppLocalizations ru;
+  late _SilentApiClient api;
 
   setUpAll(() async {
     ru = await AppLocalizations.delegate.load(const Locale('ru'));
@@ -245,7 +263,8 @@ void main() {
     await EncryptedSharedPreferences.getInstance().clear();
 
     await GetIt.instance.reset();
-    GetIt.instance.registerSingleton<ApiClient>(_SilentApiClient());
+    api = _SilentApiClient();
+    GetIt.instance.registerSingleton<ApiClient>(api);
   });
 
   /// [versions] — что отдаст история. Умолчание: стопка из трёх оценённых
@@ -254,7 +273,9 @@ void main() {
     WidgetTester tester, {
     List<RecipeData>? versions,
     BrewMethodService? methods,
+    Map<String, Object>? pack,
   }) async {
+    api.pack = pack;
     final router = _RecordingRouter();
 
     await tester.pumpWidget(
@@ -289,6 +310,77 @@ void main() {
 
     return router;
   }
+
+  testWidgets('кнопки рецепта доступны на узком экране с крупным текстом',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.15;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final router = await pumpRecipes(tester);
+    expect(tester.takeException(), isNull);
+    await tester.tap(_playButtons.last);
+    expect(router.pushed.single.routeName, BrewRoute.name);
+  });
+
+  testWidgets('длинные названия в шапке обрезаются, под стопкой только точки',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const farm = 'сан педро с длинным названием фермы в регионе альта верапас';
+    const name = 'Гватемала · $farm';
+    const method = 'Френч-пресс с длинным названием прибора для '
+        'заваривания кофе дома и в путешествии';
+    await pumpRecipes(
+      tester,
+      pack: const {
+        'id': 7,
+        'user_id': 1,
+        'pack_name': name,
+        'pack_country': 'Гватемала',
+        'pack_date': '2026-09-01',
+        'pack_descriptors': <String>[],
+        'pack_processing_method': <String>[],
+        'pack_image': '',
+        'pack_variety': '',
+        'pack_sca_score': 84,
+        'roaster_name': 'Tasty Coffee',
+      },
+      methods: _ImmersionMethodService(name: method),
+      versions: [
+        for (var index = 1; index <= 3; index++)
+          _recipe(
+            id: index,
+            date: '2026-09-0${index}T10:00:00Z',
+            load: 15 + index.toDouble(),
+            device: 'french_press',
+          ),
+      ],
+    );
+
+    final coffee = find.text('Гватемала $farm');
+    final device = find.text(method);
+    expect(tester.getBottomLeft(coffee).dy,
+        lessThanOrEqualTo(tester.getTopLeft(device).dy));
+    for (final label in [coffee, device]) {
+      final text = tester.widget<Text>(label);
+      expect(text.maxLines, 1);
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isTrue);
+    }
+    expect(find.textContaining('Tasty Coffee'), findsNothing);
+    expect(find.textContaining(ru.recipesVersionsCount(3)), findsNothing);
+    const date = '2026-09-03T10:00:00Z';
+    expect(find.text(formatRecipeDate(ru, date)), findsNothing);
+    expect(find.text(formatRecipeStamp(ru, date)), findsOneWidget);
+    expect(find.textContaining(ru.recipesNow), findsNothing);
+    expect(find.bySemanticsLabel(ru.recipesVersionOf(1, 3)), findsOneWidget);
+  });
 
   /// Аргументы последнего перехода в конструктор.
   RecipeBuilderRouteArgs builderArgs(_RecordingRouter router) {
@@ -339,7 +431,7 @@ void main() {
       // Нижнюю стопку докрутили до прошлой версии…
       await tester.drag(_editButtons.last, const Offset(-150, 0));
       await tester.pumpAndSettle();
-      expect(find.text('версия 2 из 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('версия 2 из 2'), findsOneWidget);
 
       // …и заварили по ней ещё раз: новой карточки нет, зато у версии
       // свежая дата — и её стопка встаёт первой.
@@ -352,7 +444,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Сверху — то, что только что варили, а не соседняя версия.
-      expect(find.text('версия 2 из 2'), findsNothing);
+      expect(find.bySemanticsLabel('версия 2 из 2'), findsNothing);
 
       // Кружки правки в порядке дерева: край первой стопки, её верхняя
       // карточка, потом единственная карточка второй.
@@ -376,14 +468,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(_editButtons.last, const Offset(-150, 0));
       await tester.pumpAndSettle();
-      expect(find.text('версия 3 из 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('версия 3 из 3'), findsOneWidget);
 
       // Третьей версии больше нет: её удалили или она склеилась с соседней.
       stored.removeLast();
       await reload(tester);
 
       expect(tester.takeException(), isNull);
-      expect(find.text('версия 3 из 3'), findsNothing);
+      expect(find.bySemanticsLabel('версия 3 из 3'), findsNothing);
 
       await tester.tap(_editButtons.last);
       await tester.pumpAndSettle();
@@ -399,7 +491,7 @@ void main() {
 
       await tester.drag(_editButtons.last, const Offset(-150, 0));
       await tester.pumpAndSettle();
-      expect(find.text('версия 2 из 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('версия 2 из 2'), findsOneWidget);
 
       // Прошлую версию пересчитали на объём текущей и заварили: новой
       // карточки нет, отметка досталась текущей. Версии лежат как лежали,
@@ -407,7 +499,7 @@ void main() {
       current.lastBrewedAt = '2026-09-10T08:00:00Z';
       await reload(tester);
 
-      expect(find.text('версия 2 из 2'), findsNothing);
+      expect(find.bySemanticsLabel('версия 2 из 2'), findsNothing);
 
       await tester.tap(_editButtons.last);
       await tester.pumpAndSettle();
@@ -420,12 +512,12 @@ void main() {
 
       await tester.drag(_editButtons.last, const Offset(-150, 0));
       await tester.pumpAndSettle();
-      expect(find.text('версия 2 из 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('версия 2 из 3'), findsOneWidget);
 
       // Потянули список вниз: версии те же и лежат так же.
       await reload(tester);
 
-      expect(find.text('версия 2 из 3'), findsOneWidget,
+      expect(find.bySemanticsLabel('версия 2 из 3'), findsOneWidget,
           reason: 'перечитывание не должно сбивать то, что человек листал');
     });
   });
@@ -480,7 +572,7 @@ void main() {
         isEmpty,
         reason: 'кружок перехватил жест, которым листается стопка',
       );
-      expect(find.text('версия 2 из 3'), findsOneWidget);
+      expect(find.bySemanticsLabel('версия 2 из 3'), findsOneWidget);
 
       await tester.tap(_editButtons.last);
       await tester.pumpAndSettle();
@@ -650,7 +742,7 @@ void main() {
       await container.read(brewMethodsProvider.notifier).load();
       await tester.pumpAndSettle();
       expect(
-        container.read(brewMethodsProvider).groupSlugBySlug['french_press'],
+        container.read(brewMethodsProvider).grouped.single.slug,
         'immersion',
         reason: 'без семьи тест не проверил бы ничего',
       );

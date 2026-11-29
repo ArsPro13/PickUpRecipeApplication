@@ -177,7 +177,7 @@
 
   "tabRecipes": "Recipes",
 
-  "tabScan": "Scan",
+  "tabScan": "Add",
 
   "tabProfile": "Profile",
 
@@ -209,15 +209,9 @@
 
   "chooseRoaster": "From the roaster",
 
-  "chooseRoasterNote": "made for this coffee",
-
   "chooseBase": "Basic",
 
-  "chooseBaseNote": "from the reference book",
-
   "chooseMethodRecipe": "The method's recipe",
-
-  "chooseMethodRecipeNote": "does not account for the coffee",
 
   "chooseMine": "Your recipes",
 
@@ -309,13 +303,15 @@
 
   "scanTitle": "The code from the pack",
 
-  "scanOpenCamera": "Open the camera",
+  "scanOpenCamera": "Scan QR code",
 
-  "scanTapToAim": "tap to aim",
+  "scanTapToAim": "By QR code",
 
-  "scanHint": "The QR code on the pack opens the recipes for this coffee",
+  "scanHint": "Scan the QR code to see this pack’s recipes.",
 
-  "scanNoCode": "There is no code on the pack",
+  "packAddTitle": "Add a pack",
+
+  "packAddFromPhoto": "From a photo",
 
   "scannerAim": "Point the camera at the QR code on the pack",
 
@@ -647,19 +643,17 @@
 
   "rateParamDose": "Dose",
 
-  "packFormTitle": "A pack without a code",
+  "packFormTitle": "New pack",
 
-  "packFormIntro": "Type in what is printed on the pack. Only the country is required — the name is built from it and the region.",
+  "packFormPhotoTitle": "Label photo",
 
-  "packFormPhotoTitle": "Photograph the pack",
+  "packFormPhotoNote": "Take a close-up of the label without glare.",
 
-  "packFormPhotoNote": "The photo is kept with the pack — that is how you will recognize it in the list",
-
-  "packFormPhotoTake": "Take a photo",
+  "packFormPhotoTake": "Camera",
 
   "packFormPhotoRetake": "Retake",
 
-  "packFormPhotoFromGallery": "From the gallery",
+  "packFormPhotoFromGallery": "Gallery",
 
   "packFormPhotoFailed": "The photo did not work out — try again",
 
@@ -669,7 +663,7 @@
 
   "packFormCountryRequired": "Without a country there is nothing to name the pack after",
 
-  "packFormRegion": "Region — if you know it",
+  "packFormRegion": "Region",
 
   "packFormRegionHint": "Cerrado",
 
@@ -685,13 +679,9 @@
 
   "packFormDateInvalid": "There is no such date",
 
-  "packFormDateEmptyNote": "Do not know it — leave it empty and we will put today's date",
-
   "packFormToday": "Today",
 
   "packFormDescriptors": "Descriptors",
-
-  "packFormDescriptorsNote": "How it smells and tastes — one word per line",
 
   "packFormDescriptorNumbered": "Descriptor {number}",
 
@@ -701,8 +691,6 @@
 
   "packFormProcessing": "Processing method",
 
-  "packFormProcessingNote": "Usually printed on the pack next to the variety",
-
   "packFormProcessingNumbered": "Processing {number}",
 
   "packFormProcessingHint": "washed",
@@ -711,7 +699,7 @@
 
   "packFormRemoveLine": "Remove the line",
 
-  "packFormSubmit": "Send",
+  "packFormSubmit": "Save pack",
 
   "packFormSubmitFailed": "The pack was not sent",
 

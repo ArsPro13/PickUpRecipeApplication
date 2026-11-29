@@ -296,27 +296,6 @@ List<RecipeGroup> groupRecipes(
   return groups;
 }
 
-/// Приборы, которыми эту пачку уже заваривали, в порядке свежести.
-///
-/// Метка на карточке пачки: остаток в граммах с макета снят — под него нет ни
-/// исходного веса, ни расхода, — а методы берутся из той же истории и ничего
-/// не требуют от схемы.
-/// Возвращает и название, и slug: по slug метка узнаёт семью прибора и
-/// красится в её цвет, а по названию подписывается.
-List<({String name, String slug})> methodsOfPack(
-    List<RecipeGroup> groups, int packId,
-    {String language = 'ru'}) {
-  final found = <({String name, String slug})>[];
-  for (final group in groups) {
-    if (group.packId != packId) continue;
-    // По slug, а не по названию: у двух приборов без справочника название
-    // — это их slug, и он же различает их надёжнее подписи.
-    if (found.any((item) => item.slug == group.method)) continue;
-    found.add((name: group.methodNameFor(language), slug: group.method));
-  }
-  return found;
-}
-
 /// Дата рецепта человеческим языком: «28 июля».
 ///
 /// Год добавляется, только когда он не нынешний: «28 июля 2025» в списке за

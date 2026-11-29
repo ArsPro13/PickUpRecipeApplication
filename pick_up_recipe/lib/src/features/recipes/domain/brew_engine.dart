@@ -244,6 +244,17 @@ class BrewEngine {
     _skippedTotal += snapshot.remainingInStep;
   }
 
+  /// Человек подтвердил, что закончил все оставшиеся шаги вне приложения.
+  void finish() {
+    final startedAt = _startedAt;
+    if (startedAt == null) return;
+    final remaining = totalDuration - _rawElapsedAt(_clock(), startedAt);
+    if (remaining > Duration.zero) _skippedTotal += remaining;
+    for (var i = 0; i < _steps.length; i++) {
+      if (_steps[i].waitsForTap) _confirmedSteps.add(i);
+    }
+  }
+
   /// Полный сброс.
   void reset() {
     _startedAt = null;

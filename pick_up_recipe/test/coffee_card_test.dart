@@ -103,6 +103,8 @@ class _MethodsService extends BrewMethodService {
       ];
 }
 
+const _latestBrewDate = '2026-10-21T08:15:00Z';
+
 /// История: две версии аэропресса по этой пачке и одна — по чужой.
 class _HistoryService extends RecipeService {
   @override
@@ -121,7 +123,7 @@ class _HistoryService extends RecipeService {
   }) async {
     final all = [
       _recipe(id: 11, packId: 1, date: '2026-10-20T08:15:00Z'),
-      _recipe(id: 12, packId: 1, date: '2026-10-21T08:15:00Z'),
+      _recipe(id: 12, packId: 1, date: _latestBrewDate),
       _recipe(id: 21, packId: 2, date: '2026-10-19T08:15:00Z'),
     ];
     return packId == null
@@ -184,7 +186,7 @@ void main() {
         (tester) async {
       await pumpCard(tester, roasterName: '');
 
-      expect(find.text('бразилия'), findsWidgets);
+      expect(find.text('бразилия'), findsOneWidget);
       expect(find.text('Обжарщик обещает'), findsNothing);
       expect(find.text('малиновый'), findsNothing);
     });
@@ -204,14 +206,15 @@ void main() {
       ru = await AppLocalizations.delegate.load(const Locale('ru'));
     });
 
-    Future<void> pumpWithHistory(WidgetTester tester) async {
+    Future<void> pumpWithHistory(WidgetTester tester,
+        {String roasterName = ''}) async {
       SharedPreferences.setMockInitialValues({});
       await EncryptedSharedPreferences.initialize(prefsKey);
       await EncryptedSharedPreferences.getInstance().clear();
 
       await GetIt.instance.reset();
       GetIt.instance.registerSingleton<ApiClient>(
-        _OnePackApiClient(roasterName: ''),
+        _OnePackApiClient(roasterName: roasterName),
       );
 
       // Шире телефона: в тестах каждая буква — квадрат во весь кегль, и метки
@@ -280,15 +283,26 @@ void main() {
       expect(find.text('Иммерсия'), findsOneWidget);
     });
 
-    testWidgets('прошлые рецепты зерна стоят стопкой, как на вкладке',
+    testWidgets('в шапке стопки видны только прибор, дата и число версий',
         (tester) async {
-      await pumpWithHistory(tester);
+      await pumpWithHistory(tester, roasterName: 'Tasty Coffee');
 
-      expect(find.text(ru.chooseMine), findsOneWidget);
+      final title = find.textContaining('бразилия');
+      expect(title, findsOneWidget);
+      expect(find.ancestor(of: title, matching: find.byType(AppBar)),
+          findsOneWidget);
+      expect(find.text('Бразилия · арабика'), findsOneWidget);
+      expect(find.text(ru.chooseMine), findsNothing);
       // Одна стопка — только этого зерна: чужая пачка сюда не попала.
-      expect(find.byType(RecipeDeck), findsOneWidget);
+      final deck = find.byType(RecipeDeck);
+      expect(deck, findsOneWidget);
+      expect(find.descendant(of: deck, matching: find.text('Аэропресс')),
+          findsOneWidget);
+      expect(find.textContaining('Tasty Coffee'), findsNothing);
+      final date = formatRecipeDate(ru, _latestBrewDate);
+      expect(
+          find.text('$date · ${ru.recipesVersionsCount(2)}'), findsOneWidget);
       expect(find.text(ru.recipesCurrent), findsOneWidget);
-      expect(find.textContaining(ru.recipesVersionsCount(2)), findsOneWidget);
     });
   });
 }

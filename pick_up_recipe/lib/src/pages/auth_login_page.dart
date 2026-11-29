@@ -66,7 +66,15 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
       await ref
           .read(authenticationStateNotifierProvider.notifier)
           .login(_email.text.trim(), _password.text);
-      if (mounted) await context.router.replaceAll([const RootRoute()]);
+      if (!mounted) return;
+      final router = context.router;
+      if (router.activeGuardObserver.guardInProgress &&
+          router.stackData.any((page) => page.name == AuthWelcomeRoute.name)) {
+        router.popUntilRouteWithName(AuthWelcomeRoute.name);
+        router.popForced(true);
+      } else {
+        await router.replaceAll([const RootRoute()]);
+      }
     } on AuthFailure catch (failure) {
       if (!mounted) return;
 

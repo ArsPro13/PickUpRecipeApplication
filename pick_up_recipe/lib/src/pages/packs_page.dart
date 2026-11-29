@@ -22,8 +22,6 @@ import '../general_widgets/unfinished_rating_plate.dart';
 import '../general_widgets/active_brew_plate.dart';
 import '../general_widgets/app_kit.dart';
 import '../themes/app_icons.dart';
-import '../features/brew_methods/application/brew_methods_state.dart';
-import '../themes/method_family.dart';
 import '../themes/app_theme.dart';
 import '../themes/app_tokens.dart';
 
@@ -48,13 +46,8 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(activePacksNotifierProvider.notifier).fetchPacks();
-      // История нужна ради двух вещей: меток «чем эту пачку заваривали» и
-      // того, какая пачка открыта. Провайдер общий с вкладкой «Рецепты», так
-      // что запрос один на обе.
-      //
-      // Кофемолки, справочник приборов и недописанную оценку грузит корень
-      // (root_page.dart): вкладки строятся лениво, а нужны эти данные с
-      // первого экрана, какой бы он ни был.
+      // По общей истории с вкладкой «Рецепты» выделяем последнюю пачку,
+      // которой заваривали.
       ref.read(recipesListProvider.notifier).load();
     });
   }
@@ -115,6 +108,8 @@ class _PacksPageState extends ConsumerState<PacksPage> {
       );
     }
 
+    final groups = ref.watch(recipesListProvider).groups;
+
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.s4,
@@ -164,13 +159,10 @@ class _PacksPageState extends ConsumerState<PacksPage> {
           });
         }
 
-        final groups = ref.watch(recipesListProvider).groups;
         final pack = packs.activePacks[index];
 
         return PackCard(
           pack: pack,
-          methods: methodsOfPack(groups, pack.packId,
-              language: Localizations.localeOf(context).languageCode),
           // Открытая — та, которой заваривали последней. Отдельного признака
           // в схеме нет, а «с ней и заваривают» — ровно это и значит.
           highlighted: groups.isNotEmpty && groups.first.packId == pack.packId,
@@ -181,27 +173,19 @@ class _PacksPageState extends ConsumerState<PacksPage> {
   }
 }
 
-/// Карточка пачки: фото, название, обжарщик с датой и строка меток.
+/// Карточка пачки: фото, название, обжарщик с датой и статус допитой пачки.
 ///
-/// Высота задана жёстко. Карточки с метками и без них обязаны стоять в одну
-/// линейку, иначе список выглядит рваным; а раз высота жёсткая, каждая строка
-/// внутри — ровно одна строка, длинное режется многоточием. Перенос здесь
-/// ломал бы не свою карточку, а высоту всего списка.
+/// Высота карточек одинаковая. Длинные подписи сокращаются многоточием.
 class PackCard extends StatelessWidget {
   const PackCard({
     super.key,
     required this.pack,
     this.onTap,
-    this.methods = const [],
     this.highlighted = false,
   });
 
   final PackData pack;
   final VoidCallback? onTap;
-
-  /// Приборы, которыми эту пачку уже заваривали: название для подписи,
-  /// slug — чтобы метка узнала семью прибора и покрасилась в её цвет.
-  final List<({String name, String slug})> methods;
 
   /// Открытая пачка — та, с которой заваривают сейчас. Обводка акцентом.
   final bool highlighted;
@@ -248,7 +232,10 @@ class PackCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  _Tags(methods: methods, done: done),
+                  if (done) ...[
+                    const SizedBox(height: AppSpacing.s2),
+                    const _FinishedTag(),
+                  ],
                 ],
               ),
             ),
@@ -281,64 +268,11 @@ class PackCard extends StatelessWidget {
   }
 }
 
-/// Строка меток. Держит высоту, даже когда меток нет: иначе имя пачки
-/// у карточки без меток съезжает относительно соседей.
-class _Tags extends ConsumerWidget {
-  const _Tags({required this.methods, required this.done});
-
-  final List<({String name, String slug})> methods;
-  final bool done;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Семья прибора приходит из справочника; пока он не загружен, метки
-    // остаются серыми — это лучше, чем мигать цветом на каждой загрузке.
-    final families = ref.watch(brewMethodsProvider).groupSlugBySlug;
-
-    final labels = <({String text, Color? color})>[
-      if (done) (text: AppLocalizations.of(context).packsFinished, color: null),
-      for (final method in methods)
-        (text: method.name, color: methodFamilyColor(families[method.slug])),
-    ];
-
-    return Container(
-      height: AppSpacing.s6,
-      alignment: Alignment.centerLeft,
-      margin: const EdgeInsets.only(top: AppSpacing.s2),
-      // Не переносим и не растём: лишняя метка уезжает за край, а не роняет
-      // вниз соседнюю карточку.
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.centerLeft,
-          maxWidth: double.infinity,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final label in labels) ...[
-                _Tag(label.text, color: label.color),
-                const SizedBox(width: AppSpacing.s2),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Tag extends StatelessWidget {
-  const _Tag(this.label, {this.color});
-
-  final String label;
-
-  /// Цвет семьи прибора. null — метка не про прибор («допита») или семья
-  /// ещё не приехала из справочника.
-  final Color? color;
+class _FinishedTag extends StatelessWidget {
+  const _FinishedTag();
 
   @override
   Widget build(BuildContext context) {
-    final family = color;
-
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.s2,
@@ -346,14 +280,14 @@ class _Tag extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         borderRadius: AppRadius.rounded,
-        // Заливка в 12% и рамка в 40%: цвет должен читаться как принадлежность,
-        // а не спорить с текстом внутри метки.
-        color: family?.withValues(alpha: 0.12),
-        border: Border.all(
-          color: family?.withValues(alpha: 0.4) ?? context.palette.border,
-        ),
+        border: Border.all(color: context.palette.border),
       ),
-      child: Text(label, style: context.texts.labelSmall, maxLines: 1),
+      child: Text(
+        AppLocalizations.of(context).packsFinished,
+        style: context.texts.labelSmall,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }

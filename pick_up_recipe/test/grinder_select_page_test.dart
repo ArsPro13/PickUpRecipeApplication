@@ -18,8 +18,11 @@ import 'package:pick_up_recipe/l10n/app_localizations.dart';
 import 'package:pick_up_recipe/src/features/grinders/application/grinder_state.dart';
 import 'package:pick_up_recipe/src/features/grinders/data_sources/remote/grinder_service.dart';
 import 'package:pick_up_recipe/src/features/grinders/domain/models/grinder_model.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_icon.dart';
+import 'package:pick_up_recipe/src/general_widgets/app_kit.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:pick_up_recipe/src/pages/grinder_select_page.dart';
+import 'package:pick_up_recipe/src/themes/app_icons.dart';
 import 'package:pick_up_recipe/src/themes/app_theme.dart';
 import 'package:pick_up_recipe/src/themes/app_tokens.dart';
 
@@ -275,6 +278,34 @@ void main() {
       expect(pumped.service.savedGrinders, isNull,
           reason: 'ту же самую записали заново');
       expect(pumped.router.popped, 1, reason: 'экран не закрылся');
+    });
+
+    testWidgets('галочка только у выбранной кофемолки, включая поиск',
+        (tester) async {
+      final chosen = catalog.firstWhere((grinder) => grinder.id == 11);
+      await pumpGrinders(tester, 'en', withService: ChosenService(chosen));
+
+      Finder row(String name) => find.byWidgetPredicate(
+          (widget) => widget is AppRow && widget.label == name);
+
+      final selected = row(chosen.name);
+      final other = row('Timemore Chestnut C2');
+      final trailing = tester.widget<AppRow>(other).trailing!;
+      expect(
+        tester.getSize(
+            find.descendant(of: other, matching: find.byWidget(trailing))),
+        Size.zero,
+      );
+      final check = isA<AppIcon>()
+          .having((icon) => icon.asset, 'asset', AppIcons.uiCheck);
+      expect(tester.widget<AppRow>(selected).trailing, check);
+
+      await search(tester, 'Comandante');
+
+      expect(tester.widget<AppRow>(selected).trailing, check);
+      final semantics =
+          tester.element(selected).findAncestorWidgetOfExactType<Semantics>();
+      expect(semantics?.properties.selected, isTrue);
     });
 
     testWidgets('пустой ответ поиска объясняется по-английски', (tester) async {

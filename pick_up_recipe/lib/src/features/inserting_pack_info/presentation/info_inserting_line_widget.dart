@@ -24,6 +24,7 @@ class TextInputWithHints extends StatefulWidget {
     this.hintText,
     this.onChanged,
     this.onEditingFinished,
+    this.onHintSelected,
     this.validator,
     this.keyboardType,
     this.colored = false,
@@ -46,6 +47,9 @@ class TextInputWithHints extends StatefulWidget {
   /// выбрал подсказку. Значение уезжает в форму только здесь — пока идёт
   /// набор, слова ещё нет, есть только его начало.
   final VoidCallback? onEditingFinished;
+
+  /// Дополнительное действие после выбора подсказки и сохранения значения.
+  final VoidCallback? onHintSelected;
 
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;
@@ -136,6 +140,7 @@ class _TextInputWithHintsState extends State<TextInputWithHints> {
     setState(() => _matches = const []);
     // Выбранная подсказка — законченный ввод: слово целиком, а не начало.
     widget.onEditingFinished?.call();
+    widget.onHintSelected?.call();
   }
 
   @override

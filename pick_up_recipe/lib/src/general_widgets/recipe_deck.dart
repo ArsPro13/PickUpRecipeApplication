@@ -27,9 +27,7 @@
 // это исправить.
 //
 // Про жест не написано, он показан: верхняя карточка первой стопки один раз
-// за сессию уходит вбок и возвращается. Когда движение в системе выключено,
-// смысл держит подпись рядом с точками — движение не может быть единственным
-// носителем смысла.
+// за сессию уходит вбок и возвращается. Точки показывают выбранную версию.
 
 import 'dart:typed_data';
 
@@ -49,9 +47,8 @@ import '../themes/app_tokens.dart';
 import 'app_icon.dart';
 import 'app_kit.dart';
 
-/// Высота карточки версии. Одна шкала на весь экран — от неё считается
-/// остальное, поэтому список не разъезжается.
-const double _cardHeight = 170;
+/// Минимальная высота. Если метки переносятся, вся стопка растёт вместе с ними.
+const double _minCardHeight = 170;
 
 /// Сколько карточек видно под верхней. Больше двух не помогает: третий край
 /// уже не читается как «ещё есть», а выглядит мусором под карточкой.
@@ -77,7 +74,7 @@ const double _hintShift = 30;
 /// каждое из них — отдельный способ сделать список неприятным.
 ///   • не первая группа — дёргались бы все стопки разом;
 ///   • одна версия — жеста нет вовсе, и намекать на него значит соврать;
-///   • движение выключено в системе — тогда про жест говорит подпись у точек;
+///   • движение выключено в системе — подсказка соблюдает эту настройку;
 ///   • уже показали — подсказка при каждом взгляде это уже нервный тик.
 bool shouldHintSwipe({
   required bool first,
@@ -129,7 +126,7 @@ bool sameDeck(List<RecipeVersion> before, List<RecipeVersion> after) {
   return true;
 }
 
-/// Стопка версий: шапка «кофе · метод» и барабан карточек под ней.
+/// Стопка версий со своим заголовком и барабаном карточек.
 ///
 /// Там, где стопок несколько, каждой нужен ключ — [RecipeGroup.key]. Список
 /// пересортировывается после каждого заваривания, и без ключа положение
@@ -141,10 +138,19 @@ class RecipeDeck extends StatefulWidget {
     required this.pack,
     required this.hero,
     required this.first,
+    this.showPackInHeader = true,
+    this.compactLabels = false,
   });
 
   final RecipeGroup group;
   final PackData? pack;
+
+  /// На странице зерна заголовку стопки достаточно названия прибора.
+  final bool showPackInHeader;
+
+  /// На вкладке «Рецепты» зерно и прибор стоят отдельными строками, а под
+  /// карточкой показываются только точки.
+  final bool compactLabels;
 
   /// Главная карточка экрана: тень глубже, «заварить» залит цветом.
   final bool hero;
@@ -323,86 +329,97 @@ class _RecipeDeckState extends State<RecipeDeck>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Header(group: widget.group, pack: widget.pack),
+          _Header(
+            group: widget.group,
+            pack: widget.showPackInHeader ? widget.pack : null,
+            compact: widget.compactLabels,
+          ),
           const SizedBox(height: AppSpacing.s2),
           LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
 
-              return SizedBox(
-                // Место под стопку: карточка плюс сдвиг задних краёв.
-                height: _cardHeight + _deckStep * _deckDepth,
-                child: Stack(
-                  children: [
-                    // Задние карточки рисуются с дальней: ближняя ложится
-                    // поверх неё, как в настоящей стопке.
-                    for (var depth = _deckDepth; depth >= 1; depth--)
-                      if (versions.length > depth)
-                        Positioned(
-                          top: _deckStep * depth,
-                          left: 0,
-                          right: 0,
-                          height: _cardHeight,
-                          child: Transform.scale(
-                            scale: 1 - _deckScale * depth,
-                            child: IgnorePointer(
-                              child: Opacity(
-                                opacity: 1 - 0.18 * depth,
-                                child: _VersionCard(
-                                  version: versions[_at(depth)],
-                                  pack: widget.pack,
-                                  hero: false,
-                                  latest: _at(depth) == 0,
+              return ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: width,
+                  minHeight: _minCardHeight + _deckStep * _deckDepth,
+                ),
+                child: IntrinsicHeight(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Задние карточки рисуются с дальней: ближняя ложится
+                      // поверх неё, как в настоящей стопке.
+                      for (var depth = _deckDepth; depth >= 1; depth--)
+                        if (versions.length > depth)
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: _deckStep * depth,
+                                bottom: _deckStep * (_deckDepth - depth)),
+                            child: Transform.scale(
+                              scale: 1 - _deckScale * depth,
+                              child: IgnorePointer(
+                                child: Opacity(
+                                  opacity: 1 - 0.18 * depth,
+                                  child: _VersionCard(
+                                    version: versions[_at(depth)],
+                                    pack: widget.pack,
+                                    hero: false,
+                                    latest: _at(depth) == 0,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
 
-                    // Верхняя карточка: её и таскают.
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: _cardHeight,
-                      child: ValueListenableBuilder<Offset>(
-                        valueListenable: _drag,
-                        // Карточка собирается ОДИН раз на построение экрана и
-                        // приезжает в builder готовой: перетаскивание её не
-                        // трогает вовсе.
-                        child: GestureDetector(
-                          onHorizontalDragUpdate: single || _flying
-                              ? null
-                              : (details) => _drag.value += details.delta,
-                          onHorizontalDragEnd:
-                              single || _flying ? null : (_) => _release(width),
-                          child: _VersionCard(
-                            version: versions[_top],
-                            pack: widget.pack,
-                            hero: widget.hero && _top == 0,
-                            latest: _top == 0,
+                      // Верхняя карточка: её и таскают.
+                      Padding(
+                        padding: const EdgeInsets.only(
+                            bottom: _deckStep * _deckDepth),
+                        child: ValueListenableBuilder<Offset>(
+                          valueListenable: _drag,
+                          // Карточка собирается ОДИН раз на построение экрана и
+                          // приезжает в builder готовой: перетаскивание её не
+                          // трогает вовсе.
+                          child: GestureDetector(
+                            onHorizontalDragUpdate: single || _flying
+                                ? null
+                                : (details) => _drag.value += details.delta,
+                            onHorizontalDragEnd: single || _flying
+                                ? null
+                                : (_) => _release(width),
+                            child: _VersionCard(
+                              version: versions[_top],
+                              pack: widget.pack,
+                              hero: widget.hero && _top == 0,
+                              latest: _top == 0,
+                            ),
                           ),
-                        ),
-                        builder: (context, drag, card) => Transform.translate(
-                          offset: drag,
-                          child: Transform.rotate(
-                            // Наклон от того, насколько увели: движение
-                            // читается как «карточку отбрасывают», а не как
-                            // «она едет по рельсам».
-                            angle: drag.dx / width * 0.22,
-                            child: card,
+                          builder: (context, drag, card) => Transform.translate(
+                            offset: drag,
+                            child: Transform.rotate(
+                              // Наклон от того, насколько увели: движение
+                              // читается как «карточку отбрасывают», а не как
+                              // «она едет по рельсам».
+                              angle: drag.dx / width * 0.22,
+                              child: card,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             },
           ),
           if (!single) ...[
             const SizedBox(height: AppSpacing.s2),
-            _Pager(count: versions.length, index: _top),
+            _Pager(
+              count: versions.length,
+              index: _top,
+              dotsOnly: widget.compactLabels,
+            ),
           ],
           const SizedBox(height: AppSpacing.s4),
         ],
@@ -411,21 +428,28 @@ class _RecipeDeckState extends State<RecipeDeck>
   }
 }
 
-/// Шапка группы: значок прибора в кружке, «кофе · метод» и число версий.
+/// Шапка стопки со значком прибора.
 class _Header extends StatelessWidget {
-  const _Header({required this.group, required this.pack});
+  const _Header(
+      {required this.group, required this.pack, required this.compact});
 
   final RecipeGroup group;
   final PackData? pack;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     // Кружок значка — в цвет приложения, у всех приборов один и тот же. До
     // 15.11.2026 он красился в цвет семьи прибора (зелень у иммерсии, вино у
     // давления), и владелец попросил вернуть цвет приложения: на главном
-    // экране зелёные значки выглядели чужими. Прибор и так назван рядом
-    // словами, а семья видна по меткам на «Пачках».
+    // экране зелёные значки выглядели чужими. Название прибора стоит рядом.
     final accent = context.colors.primary;
+    final method =
+        group.methodNameFor(Localizations.localeOf(context).languageCode);
+    final coffee = compact ? _packTitle() : pack?.packName ?? '';
+    final split = compact && coffee.isNotEmpty;
+    final titleStyle =
+        context.texts.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
 
     return Row(
       children: [
@@ -449,16 +473,22 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Название не обрезается: длинное переносится на две строки.
+              if (split)
+                Text(coffee,
+                    style: titleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
               Text(
-                _title(Localizations.localeOf(context).languageCode),
-                style: context.texts.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                compact || coffee.isEmpty ? method : '$coffee · $method',
+                style: split ? context.texts.bodySmall : titleStyle,
+                maxLines: compact ? 1 : null,
+                overflow: compact ? TextOverflow.ellipsis : null,
               ),
-              Text(
-                _subtitle(AppLocalizations.of(context)),
-                style: context.texts.labelSmall,
-              ),
+              if (!compact)
+                Text(
+                  _subtitle(AppLocalizations.of(context)),
+                  style: context.texts.labelSmall,
+                ),
             ],
           ),
         ),
@@ -466,11 +496,19 @@ class _Header extends StatelessWidget {
     );
   }
 
-  /// «Бразилия Можиана · Харио V60 (Hario V60)» — прибор на языке экрана.
-  String _title(String language) {
-    final coffee = pack?.packName ?? '';
-    final method = group.methodNameFor(language);
-    return coffee.isEmpty ? method : '$coffee · $method';
+  String _packTitle() {
+    final name =
+        (pack?.packName ?? '').replaceAll(RegExp(r'\s*[·•]\s*'), ' ').trim();
+    final country = pack?.packCountry.trim() ?? '';
+    if (name.isEmpty) return country;
+    final foldedName = name.toLowerCase();
+    final foldedCountry = country.toLowerCase();
+    if (country.isEmpty ||
+        foldedName == foldedCountry ||
+        foldedName.startsWith('$foldedCountry ')) {
+      return name;
+    }
+    return '$country $name';
   }
 
   String _subtitle(AppLocalizations texts) {
@@ -487,15 +525,14 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Где мы в ленте версий: точки и подпись словами.
-///
-/// Точки без подписи читаются как украшение, подпись без точек — как текст,
-/// который не к чему привязать. Вместе они говорят «здесь есть что листать».
+/// Положение в стопке версий.
 class _Pager extends StatelessWidget {
-  const _Pager({required this.count, required this.index});
+  const _Pager(
+      {required this.count, required this.index, required this.dotsOnly});
 
   final int count;
   final int index;
+  final bool dotsOnly;
 
   /// Подпись верхней версии.
   ///
@@ -512,10 +549,13 @@ class _Pager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final texts = AppLocalizations.of(context);
+    final version = texts.recipesVersionOf(index + 1, count);
+    final dots = Wrap(
+      spacing: AppSpacing.s1,
+      runSpacing: AppSpacing.s1,
       children: [
-        for (var i = 0; i < count; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.s1),
+        for (var i = 0; i < count; i++)
           Container(
             height: AppSpacing.s1 + 2,
             width: i == index ? AppSpacing.s4 : AppSpacing.s1 + 2,
@@ -525,12 +565,19 @@ class _Pager extends StatelessWidget {
               borderRadius: AppRadius.rounded,
             ),
           ),
-        ],
+      ],
+    );
+
+    if (dotsOnly) {
+      return Semantics(container: true, label: version, child: dots);
+    }
+
+    return Row(
+      children: [
+        Flexible(child: dots),
         const SizedBox(width: AppSpacing.s3),
         Text(
-          index == 0
-              ? _now(context)
-              : AppLocalizations.of(context).recipesVersionOf(index + 1, count),
+          index == 0 ? _now(context) : version,
           style: context.texts.labelSmall,
         ),
       ],
@@ -595,6 +642,7 @@ class _VersionCard extends StatelessWidget {
             boxShadow: hero ? context.shadows.level2 : context.shadows.level1,
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 flex: 4,
@@ -791,15 +839,17 @@ class _PhotoState extends State<_Photo> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(
-          color: context.palette.border,
-          child: PackImage(
-            base64Image: widget.pack?.packImage ?? '',
-            roastLevel: roast,
-            // По низу этой картинки идёт дата заваривания, и слово обжарки
-            // вставало ровно под ней: на снимке это читалось как
-            // «12 сентябряяя». Цвет заливки остаётся — он и различает пачки.
-            showRoastLabel: false,
+        Positioned.fill(
+          child: ColoredBox(
+            color: context.palette.border,
+            child: PackImage(
+              base64Image: widget.pack?.packImage ?? '',
+              roastLevel: roast,
+              // По низу этой картинки идёт дата заваривания, и слово обжарки
+              // вставало ровно под ней: на снимке это читалось как
+              // «12 сентябряяя». Цвет заливки остаётся — он и различает пачки.
+              showRoastLabel: false,
+            ),
           ),
         ),
         // Подложка того же знака, что и фон под подписью: тёмная под белой

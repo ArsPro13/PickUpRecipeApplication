@@ -1,16 +1,4 @@
-// Экран 01 «Код с пачки» — вкладка, а не камера.
-//
-// Вкладка ведёт сюда, а не сразу в видоискатель (ответ на вопрос 32): камера,
-// открытая на весь экран, прячет второй путь — «кода нет вовсе».
-//
-// Ручного ввода кода здесь больше нет. Владелец сказал прямо: код будет
-// маленьким QR-кодом в углу пачки, и вводить никакой код руками не надо.
-// Половина экрана под поле с маской 4-4-2 обслуживала случай, которого в
-// продукте не будет, и отодвигала главное — кнопку «на пачке нет кода».
-//
-// «На пачке нет кода» — сейчас самый частый путь: код печатают только наши
-// обжарщики, а на полке у человека стоят чужие пачки. Поэтому он стоит
-// коричневой кнопкой и виден целиком на экране 360×640, без прокрутки.
+// Вкладка «Добавить»: фото этикетки или QR-код с пачки.
 
 import 'dart:math' as math;
 
@@ -34,7 +22,7 @@ class ScanPage extends StatelessWidget {
     final texts = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(texts.scanTitle)),
+      appBar: AppBar(title: Text(texts.packAddTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.s5,
@@ -43,8 +31,13 @@ class ScanPage extends StatelessWidget {
           AppSpacing.s8,
         ),
         children: [
-          // Кадр открывает сканер. Раньше он вёл туда же, куда кнопка ниже, —
-          // в форму новой пачки, и «отсканировать» было нельзя вовсе.
+          AppButton(
+            label: texts.packAddFromPhoto,
+            icon: AppIcons.uiCamera,
+            onPressed: () =>
+                context.router.push(const RecognitionCameraRoute()),
+          ),
+          const SizedBox(height: AppSpacing.s5),
           _CameraFrame(
             onTap: () => context.router.push(const CodeScannerRoute()),
           ),
@@ -53,16 +46,6 @@ class ScanPage extends StatelessWidget {
             texts.scanHint,
             style: context.texts.bodySmall,
             textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.s6),
-          // Коричневая, а не строка-ссылка: пачек без нашего кода на полке
-          // сейчас больше, чем с кодом, и это главное действие экрана для
-          // большинства, а не запасной выход после провала.
-          AppButton(
-            label: texts.scanNoCode,
-            icon: AppIcons.uiCamera,
-            onPressed: () =>
-                context.router.push(const RecognitionCameraRoute()),
           ),
         ],
       ),
@@ -78,8 +61,7 @@ class ScanPage extends StatelessWidget {
 /// вкладки — это разрешение, индикатор записи и разряд батареи на пустом
 /// месте. Кадр объясняет, что будет, и открывает настоящий сканер по нажатию.
 ///
-/// Пропорция 2:1, а не квадрат: квадратный кадр занимал всю верхнюю половину
-/// экрана и сталкивал кнопку «на пачке нет кода» за нижний край.
+/// Пропорция 2:1 позволяет видеть оба действия на узком экране.
 class _CameraFrame extends StatefulWidget {
   const _CameraFrame({required this.onTap});
 

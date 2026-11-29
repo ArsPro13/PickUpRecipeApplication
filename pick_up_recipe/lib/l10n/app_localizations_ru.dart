@@ -305,7 +305,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabRecipes => 'Рецепты';
 
   @override
-  String get tabScan => 'Сканировать';
+  String get tabScan => 'Добавить';
 
   @override
   String get tabProfile => 'Профиль';
@@ -359,19 +359,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get chooseRoaster => 'От обжарщика';
 
   @override
-  String get chooseRoasterNote => 'под это зерно';
-
-  @override
   String get chooseBase => 'Базовый';
 
   @override
-  String get chooseBaseNote => 'из справочника';
-
-  @override
   String get chooseMethodRecipe => 'Рецепт метода';
-
-  @override
-  String get chooseMethodRecipeNote => 'зерно не учитывает';
 
   @override
   String get chooseMine => 'Ваши рецепты';
@@ -617,16 +608,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanTitle => 'Код с пачки';
 
   @override
-  String get scanOpenCamera => 'Открыть камеру';
+  String get scanOpenCamera => 'Сканировать QR-код';
 
   @override
-  String get scanTapToAim => 'нажмите, чтобы навести';
+  String get scanTapToAim => 'По QR-коду';
 
   @override
-  String get scanHint => 'QR-код с пачки откроет рецепты для этого кофе';
+  String get scanHint => 'QR-код откроет рецепты для этой пачки.';
 
   @override
-  String get scanNoCode => 'На пачке нет кода';
+  String get packAddTitle => 'Добавить пачку';
+
+  @override
+  String get packAddFromPhoto => 'По фото';
 
   @override
   String get scannerAim => 'Наведите камеру на QR-код на пачке';
@@ -1169,27 +1163,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rateParamDose => 'Доза';
 
   @override
-  String get packFormTitle => 'Пачка без кода';
+  String get packFormTitle => 'Новая пачка';
 
   @override
-  String get packFormIntro =>
-      'Впишите, что написано на пачке. Обязательна только страна — из неё и региона соберётся название.';
+  String get packFormPhotoTitle => 'Фото этикетки';
 
   @override
-  String get packFormPhotoTitle => 'Сфотографируйте пачку';
+  String get packFormPhotoNote => 'Снимите этикетку крупно, без бликов.';
 
   @override
-  String get packFormPhotoNote =>
-      'Снимок сохранится вместе с пачкой — по нему вы узнаете её в списке';
-
-  @override
-  String get packFormPhotoTake => 'Сфотографировать';
+  String get packFormPhotoTake => 'Камера';
 
   @override
   String get packFormPhotoRetake => 'Переснять';
 
   @override
-  String get packFormPhotoFromGallery => 'Из галереи';
+  String get packFormPhotoFromGallery => 'Галерея';
 
   @override
   String get packFormPhotoFailed => 'Снимок не получился — попробуйте ещё раз';
@@ -1204,7 +1193,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packFormCountryRequired => 'Без страны пачку нечем назвать';
 
   @override
-  String get packFormRegion => 'Регион — если знаете';
+  String get packFormRegion => 'Регион';
 
   @override
   String get packFormRegionHint => 'Серрадо';
@@ -1228,18 +1217,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packFormDateInvalid => 'Такой даты не бывает';
 
   @override
-  String get packFormDateEmptyNote =>
-      'Не знаете — оставьте пустым, поставим сегодняшнюю';
-
-  @override
   String get packFormToday => 'Сегодня';
 
   @override
   String get packFormDescriptors => 'Дескрипторы';
-
-  @override
-  String get packFormDescriptorsNote =>
-      'Чем пахнет и какой на вкус — по слову в строке';
 
   @override
   String packFormDescriptorNumbered(int number) {
@@ -1256,9 +1237,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packFormProcessing => 'Способ обработки';
 
   @override
-  String get packFormProcessingNote => 'Обычно написан на пачке рядом с сортом';
-
-  @override
   String packFormProcessingNumbered(int number) {
     return 'Обработка $number';
   }
@@ -1273,7 +1251,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get packFormRemoveLine => 'Убрать строку';
 
   @override
-  String get packFormSubmit => 'Отправить';
+  String get packFormSubmit => 'Сохранить пачку';
 
   @override
   String get packFormSubmitFailed => 'Пачка не отправилась';

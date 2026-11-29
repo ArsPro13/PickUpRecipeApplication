@@ -309,7 +309,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabRecipes => 'Ricette';
 
   @override
-  String get tabScan => 'Scansiona';
+  String get tabScan => 'Aggiungi';
 
   @override
   String get tabProfile => 'Profilo';
@@ -363,19 +363,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chooseRoaster => 'Dal torrefattore';
 
   @override
-  String get chooseRoasterNote => 'pensata per questo caffè';
-
-  @override
   String get chooseBase => 'Di base';
 
   @override
-  String get chooseBaseNote => 'dal prontuario';
-
-  @override
   String get chooseMethodRecipe => 'La ricetta del metodo';
-
-  @override
-  String get chooseMethodRecipeNote => 'non tiene conto del caffè';
 
   @override
   String get chooseMine => 'Le tue ricette';
@@ -601,17 +592,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get scanTitle => 'Il codice sulla confezione';
 
   @override
-  String get scanOpenCamera => 'Apri la fotocamera';
+  String get scanOpenCamera => 'Scansiona il codice QR';
 
   @override
-  String get scanTapToAim => 'tocca per inquadrare';
+  String get scanTapToAim => 'Con codice QR';
 
   @override
   String get scanHint =>
-      'Il codice QR sulla confezione apre le ricette per questo caffè';
+      'Scansiona il QR per vedere le ricette di questa confezione.';
 
   @override
-  String get scanNoCode => 'Sulla confezione non c\'è un codice';
+  String get packAddTitle => 'Aggiungi una confezione';
+
+  @override
+  String get packAddFromPhoto => 'Da una foto';
 
   @override
   String get scannerAim => 'Inquadra il codice QR sulla confezione';
@@ -1151,27 +1145,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rateParamDose => 'Dose';
 
   @override
-  String get packFormTitle => 'Confezione senza codice';
+  String get packFormTitle => 'Nuova confezione';
 
   @override
-  String get packFormIntro =>
-      'Scrivi quello che c\'è sulla confezione. Solo il paese è obbligatorio — dal paese e dalla regione si compone il nome.';
-
-  @override
-  String get packFormPhotoTitle => 'Fotografa la confezione';
+  String get packFormPhotoTitle => 'Foto dell\'etichetta';
 
   @override
   String get packFormPhotoNote =>
-      'La foto resta con la confezione — è così che la riconoscerai nell\'elenco';
+      'Fotografa l\'etichetta da vicino, senza riflessi.';
 
   @override
-  String get packFormPhotoTake => 'Scatta una foto';
+  String get packFormPhotoTake => 'Fotocamera';
 
   @override
   String get packFormPhotoRetake => 'Rifai la foto';
 
   @override
-  String get packFormPhotoFromGallery => 'Dalla galleria';
+  String get packFormPhotoFromGallery => 'Galleria';
 
   @override
   String get packFormPhotoFailed => 'La foto non è riuscita — riprova';
@@ -1187,7 +1177,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza il paese non c\'è da cosa ricavare il nome';
 
   @override
-  String get packFormRegion => 'Regione — se la conosci';
+  String get packFormRegion => 'Regione';
 
   @override
   String get packFormRegionHint => 'Cerrado';
@@ -1211,18 +1201,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get packFormDateInvalid => 'Questa data non esiste';
 
   @override
-  String get packFormDateEmptyNote =>
-      'Se non la sai, lasciala vuota: metteremo la data di oggi';
-
-  @override
   String get packFormToday => 'Oggi';
 
   @override
   String get packFormDescriptors => 'Descrittori';
-
-  @override
-  String get packFormDescriptorsNote =>
-      'Che profumo e che gusto ha — una parola per riga';
 
   @override
   String packFormDescriptorNumbered(int number) {
@@ -1239,10 +1221,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get packFormProcessing => 'Metodo di lavorazione';
 
   @override
-  String get packFormProcessingNote =>
-      'Di solito è scritto sulla confezione accanto alla varietà';
-
-  @override
   String packFormProcessingNumbered(int number) {
     return 'Lavorazione $number';
   }
@@ -1257,7 +1235,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get packFormRemoveLine => 'Togli la riga';
 
   @override
-  String get packFormSubmit => 'Invia';
+  String get packFormSubmit => 'Salva confezione';
 
   @override
   String get packFormSubmitFailed => 'La confezione non è stata inviata';

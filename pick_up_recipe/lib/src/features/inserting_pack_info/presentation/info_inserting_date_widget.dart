@@ -136,20 +136,12 @@ class _DateInputFieldState extends State<DateInputField> {
           },
         ),
         const SizedBox(height: AppSpacing.s2),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                texts.packFormDateEmptyNote,
-                style: context.texts.labelSmall,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s2),
-            AppChip(
-              label: texts.packFormToday,
-              onTap: () => _set(packDateFormat.format(DateTime.now())),
-            ),
-          ],
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: AppChip(
+            label: texts.packFormToday,
+            onTap: () => _set(packDateFormat.format(DateTime.now())),
+          ),
         ),
       ],
     );
