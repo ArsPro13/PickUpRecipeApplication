@@ -8,12 +8,11 @@
 // заодно пускает таймер, потому что тап проваливается в карточку под кнопкой.
 
 import 'dart:convert';
-import 'dart:ui' as ui;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:encrypt_shared_preferences/provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -196,57 +195,6 @@ final _starButtons = find.byWidgetPredicate(
   (widget) => widget is AppIcon && widget.asset == AppIcons.uiStar,
 );
 
-/// Во сколько раз снимок экрана плотнее логических точек — как у телефона.
-const double _ratio = 3;
-
-/// Снимок того, что нарисовано вокруг [target]: цвет точки по её месту на
-/// экране.
-///
-/// Снимается ближайший слой над [target] — тот же приём, которым
-/// `matchesGoldenFile` берёт картинку для сравнения.
-Future<Color Function(Offset)> _screenshot(
-  WidgetTester tester,
-  Finder target,
-) async {
-  var boundary = tester.renderObject(target);
-  while (!boundary.isRepaintBoundary) {
-    boundary = boundary.parent!;
-  }
-  final box = boundary as RenderBox;
-  final origin = box.localToGlobal(Offset.zero);
-  final layer = box.debugLayer! as OffsetLayer;
-
-  final image = (await tester.runAsync(
-    () => layer.toImage(box.paintBounds, pixelRatio: _ratio),
-  ))!;
-  final bytes = (await tester.runAsync(
-    () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
-  ))!;
-  final width = image.width;
-  image.dispose();
-
-  return (global) {
-    final at = (global - origin) * _ratio;
-    final i = (at.dy.floor() * width + at.dx.floor()) * 4;
-    return Color.fromARGB(
-      bytes.getUint8(i + 3),
-      bytes.getUint8(i),
-      bytes.getUint8(i + 1),
-      bytes.getUint8(i + 2),
-    );
-  };
-}
-
-/// Та же краска, а не похожая: непрозрачная и с разницей не больше трёх
-/// ступеней из 255 в каждом канале.
-bool _sameInk(Color dot, Color ink) {
-  const step = 3 / 255;
-  return dot.a > 0.99 &&
-      (dot.r - ink.r).abs() <= step &&
-      (dot.g - ink.g).abs() <= step &&
-      (dot.b - ink.b).abs() <= step;
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -319,10 +267,15 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    final router = await pumpRecipes(tester);
+    final router = await pumpRecipes(tester, versions: [
+      _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15, rated: false),
+    ]);
     expect(tester.takeException(), isNull);
     await tester.tap(_playButtons.last);
     expect(router.pushed.single.routeName, BrewRoute.name);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate));
+    expect(router.pushed.last.routeName, RatingRoute.name);
   });
 
   testWidgets('длинные названия в шапке обрезаются, под стопкой только точки',
@@ -614,15 +567,14 @@ void main() {
   });
 
   group('неоценённая чашка', () {
-    testWidgets('оценённая версия не помечена', (tester) async {
+    testWidgets('у оценённой версии нет кнопки оценки', (tester) async {
       await pumpRecipes(tester);
 
-      expect(find.text(ru.recipesNotRated), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, ru.brewRate), findsNothing);
       expect(_starButtons, findsNothing);
     });
 
-    testWidgets('неоценённая помечена словом, а кружка со звездой нет',
-        (tester) async {
+    testWidgets('кнопка оценки стоит справа от подписи версии', (tester) async {
       // Верхняя карточка стопки — самая свежая версия: её и не оценили.
       await pumpRecipes(tester, versions: [
         _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15, rated: false),
@@ -630,19 +582,24 @@ void main() {
         _recipe(id: 303, date: '2026-09-07T10:00:00Z', load: 17),
       ]);
 
-      expect(find.text(ru.recipesNotRated), findsOneWidget);
+      final rateButton = find.widgetWithText(OutlinedButton, ru.brewRate);
+      expect(rateButton, findsOneWidget);
+      final labelCenter = tester.getCenter(find.text(ru.recipesCurrent));
+      final buttonCenter = tester.getCenter(rateButton);
+      expect(buttonCenter.dy, closeTo(labelCenter.dy, 1));
+      expect(buttonCenter.dx, greaterThan(labelCenter.dx));
       expect(_starButtons, findsNothing,
           reason: 'звезду читали как «в избранное» — её убрали');
     });
 
-    testWidgets('нажатие на «Не оценено» ведёт на оценку именно этой версии',
+    testWidgets('кнопка «Оценить» открывает оценку именно этой версии',
         (tester) async {
       final router = await pumpRecipes(tester, versions: [
         _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15, rated: false),
         _recipe(id: 302, date: '2026-09-08T10:00:00Z', load: 16),
       ]);
 
-      await tester.tap(find.text(ru.recipesNotRated));
+      await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate));
       await tester.pumpAndSettle();
 
       final route = router.pushed.last;
@@ -650,49 +607,15 @@ void main() {
       expect((route.args as RatingRouteArgs).recipe.id, 301);
     });
 
-    // Владелец прислал снимок: справа рамка скруглена, а в левых углах её
-    // нет. Рамка рисовалась под содержимым, и фото пачки — прямоугольник —
-    // ложилось на её скругление. Устройство виджетов тут ничего не докажет,
-    // поэтому проверяется то, что видит глаз, — точки снимка экрана.
-    testWidgets('рамка цела во всех четырёх углах — фото её не накрывает',
-        (tester) async {
+    testWidgets('у неоценённой версии нет акцентной рамки', (tester) async {
       await pumpRecipes(tester, versions: [
         _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15, rated: false),
-        _recipe(id: 302, date: '2026-09-08T10:00:00Z', load: 16),
       ]);
 
-      final card = find
+      final card = tester.widget<Material>(find
           .ancestor(of: _editButtons.last, matching: find.byType(Material))
-          .first;
-      final rect = tester.getRect(card);
-      final pixel = await _screenshot(tester, card);
-      final ink = lightTheme.colorScheme.primary;
-
-      // От вершины угла по диагонали внутрь, на восемь точек: скругление
-      // рамки при любом радиусе карточки лежит на этом пути, а фото и кнопки
-      // начинаются дальше.
-      int borderDots(Offset corner, Offset inward) {
-        var dots = 0;
-        for (var step = 0; step < 8 * _ratio; step++) {
-          if (_sameInk(pixel(corner + inward * ((step + 0.5) / _ratio)), ink)) {
-            dots++;
-          }
-        }
-        return dots;
-      }
-
-      expect(
-          borderDots(rect.topLeft, const Offset(1, 1)), greaterThanOrEqualTo(2),
-          reason: 'левый верхний угол: рамку накрыло фото');
-      expect(borderDots(rect.bottomLeft, const Offset(1, -1)),
-          greaterThanOrEqualTo(2),
-          reason: 'левый нижний угол: рамку накрыло фото');
-      // Справа рамку не теряли и до правки: эти два угла показывают, что
-      // проба рамку вообще видит.
-      expect(borderDots(rect.topRight, const Offset(-1, 1)),
-          greaterThanOrEqualTo(2));
-      expect(borderDots(rect.bottomRight, const Offset(-1, -1)),
-          greaterThanOrEqualTo(2));
+          .first);
+      expect(card.shape, isNull);
     });
   });
 

@@ -107,21 +107,10 @@ class _RecipeBuilderPageState extends ConsumerState<RecipeBuilderPage> {
   /// сообщением внизу: те владелец попросил убрать отовсюду.
   String? _saveError;
 
-  /// Идентификатор сохранённой версии. Пока null — рецепт не сохранён, и
-  /// уходить с экрана не с чем.
-  int? _savedId;
+  /// Снимок рецепта при открытии для проверки несохранённых правок.
+  late final String _initialRecipe = jsonEncode(_recipe.toJson());
 
-  /// Рецепт, каким он был на последнем сохранении (или при открытии).
-  ///
-  /// Сравнением с ним и определяется, есть ли что терять. Хранится строкой,
-  /// а не копией модели: у RecipeData нет равенства по значению, а списки
-  /// шагов пришлось бы сравнивать вручную.
-  late String _saved = jsonEncode(_recipe.toJson());
-
-  bool get _dirty => jsonEncode(_recipe.toJson()) != _saved;
-
-  /// Только что сохранили, и с тех пор ничего не трогали.
-  bool get _justSaved => _savedId != null && !_dirty;
+  bool get _dirty => jsonEncode(_recipe.toJson()) != _initialRecipe;
 
   @override
   void initState() {
@@ -251,15 +240,11 @@ class _RecipeBuilderPageState extends ConsumerState<RecipeBuilderPage> {
         Row(
           children: [
             Expanded(
-              // Сохранение отвечает самой кнопкой: «Сохранено» с галочкой,
-              // пока рецепт не тронули снова. Тронули — кнопка вернулась, и
-              // сохранить можно ещё раз: цепочка версий это и есть.
               child: AppButton(
-                label: _justSaved ? texts.builderSaved : texts.builderSave,
-                icon: _justSaved ? AppIcons.uiCheck : null,
+                label: texts.builderSave,
                 kind: AppButtonKind.secondary,
                 loading: _saving,
-                onPressed: _justSaved ? null : _save,
+                onPressed: _save,
               ),
             ),
             const SizedBox(width: AppSpacing.s3),
@@ -272,26 +257,18 @@ class _RecipeBuilderPageState extends ConsumerState<RecipeBuilderPage> {
             ),
           ],
         ),
-        // Сохранение — конец дела, и после него нужен выход, а не молчание:
-        // человек оставался в редакторе, не понимая, закончил он или нет.
-        if (_savedId != null)
-          AppButton(
-            label: texts.builderToHome,
-            icon: AppIcons.uiPack,
-            onPressed: () => context.router.navigate(const PacksRoute()),
-          ),
       ],
     );
 
     return PopScope(
       // Несохранённые правки не должны уходить по нажатию кнопки телефона:
       // экран открывается и с готовой поправкой, а она стоит человеку чашки.
-      canPop: !_dirty,
+      canPop: !_saving && !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         await _leave();
       },
-      child: screen,
+      child: AbsorbPointer(absorbing: _saving, child: screen),
     );
   }
 
@@ -905,7 +882,7 @@ class _RecipeBuilderPageState extends ConsumerState<RecipeBuilderPage> {
   }
 
   Future<void> _leave() async {
-    if (!await _confirmLeave() || !mounted) return;
+    if (_saving || !await _confirmLeave() || !mounted) return;
     // Не maybePop: тот спрашивает разрешения у PopScope этого же экрана, а
     // PopScope при несохранённых правках уход держит и снова зовёт _leave.
     // «Уйти» открывало тот же вопрос заново, и уйти без сохранения было
@@ -923,27 +900,20 @@ class _RecipeBuilderPageState extends ConsumerState<RecipeBuilderPage> {
     });
 
     try {
-      final savedId = await _service.evolveRecipe(_recipe);
-      if (!mounted) return;
-      setState(() {
-        // С сервера приезжает только идентификатор новой версии. Шаги на
-        // экране уже те, что уехали, — перечитывать их незачем, а «Заварить»
-        // после сохранения должно вести на сохранённое, а не на прежнее.
-        _recipe.id = savedId;
-        _savedId = savedId;
-        _saving = false;
-        _corrected = false;
-        _saved = jsonEncode(_recipe.toJson());
-      });
-      // Без сети версия ложится в очередь (отрицательный id) — об этом
-      // говорит полоска связи сверху, второе сообщение здесь не нужно.
+      await _service.evolveRecipe(_recipe);
     } catch (error) {
       if (!mounted) return;
       setState(() {
         _saving = false;
         _saveError = texts.builderSaveFailed('$error');
       });
+      return;
     }
+
+    if (!mounted) return;
+    await context.router.replaceAll([
+      const RootRoute(children: [RecipesRoute()]),
+    ]);
   }
 
   /// «Заварить» ведёт на подготовку, а не сразу в таймер.

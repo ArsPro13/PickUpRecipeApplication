@@ -15,7 +15,8 @@ import '../../l10n/app_localizations.dart';
 import '../../routing/app_router.dart';
 import '../features/packs/application/state/active_packs_state.dart';
 import '../features/packs/domain/models/pack_model.dart';
-import '../features/recipes/application/state/recipes_list_state.dart';
+import '../features/recipes/application/state/recipes_list_state.dart'
+    show formatRecipeDate;
 import '../general_widgets/app_icon.dart';
 import '../general_widgets/grinder_button.dart';
 import '../general_widgets/unfinished_rating_plate.dart';
@@ -46,9 +47,6 @@ class _PacksPageState extends ConsumerState<PacksPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(activePacksNotifierProvider.notifier).fetchPacks();
-      // По общей истории с вкладкой «Рецепты» выделяем последнюю пачку,
-      // которой заваривали.
-      ref.read(recipesListProvider.notifier).load();
     });
   }
 
@@ -71,12 +69,8 @@ class _PacksPageState extends ConsumerState<PacksPage> {
           const UnfinishedRatingPlate(),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () async {
-                await ref
-                    .read(activePacksNotifierProvider.notifier)
-                    .fetchPacks();
-                await ref.read(recipesListProvider.notifier).load();
-              },
+              onRefresh: () =>
+                  ref.read(activePacksNotifierProvider.notifier).fetchPacks(),
               child: _body(packs),
             ),
           ),
@@ -107,8 +101,6 @@ class _PacksPageState extends ConsumerState<PacksPage> {
         ],
       );
     }
-
-    final groups = ref.watch(recipesListProvider).groups;
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
@@ -163,9 +155,6 @@ class _PacksPageState extends ConsumerState<PacksPage> {
 
         return PackCard(
           pack: pack,
-          // Открытая — та, которой заваривали последней. Отдельного признака
-          // в схеме нет, а «с ней и заваривают» — ровно это и значит.
-          highlighted: groups.isNotEmpty && groups.first.packId == pack.packId,
           onTap: () => context.router.push(CoffeeRoute(packId: pack.packId)),
         );
       },
@@ -181,30 +170,22 @@ class PackCard extends StatelessWidget {
     super.key,
     required this.pack,
     this.onTap,
-    this.highlighted = false,
   });
 
   final PackData pack;
   final VoidCallback? onTap;
-
-  /// Открытая пачка — та, с которой заваривают сейчас. Обводка акцентом.
-  final bool highlighted;
 
   static const double _photoWidth = AppSpacing.s18;
 
   @override
   Widget build(BuildContext context) {
     final done = !pack.isActive;
-    final border = highlighted
-        ? context.colors.primary
-        : (done ? context.palette.border : null);
 
     final card = AppCard(
       onTap: onTap,
       // Допитая пачка уходит в тень, но не прячется: по ней ещё смотрят
       // рецепты — плоская рамка вместо поднятой поверхности.
       flat: done,
-      borderColor: border,
       padding: const EdgeInsets.all(AppSpacing.s3),
       child: Row(
         children: [

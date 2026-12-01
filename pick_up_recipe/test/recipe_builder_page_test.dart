@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:pick_up_recipe/core/api_client.dart';
 import 'package:pick_up_recipe/l10n/app_localizations.dart';
 import 'package:pick_up_recipe/prefs_key.dart';
@@ -40,22 +41,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Экран-заглушка, с которого открыли конструктор: уходу должно быть куда
 /// уходить.
 class _Stub extends StatelessWidget {
-  const _Stub();
+  const _Stub(this.label);
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text(_origin)));
+    return Scaffold(body: Center(child: Text(label)));
   }
 }
 
-const _originName = 'OriginRoute';
 const _origin = 'Откуда пришли';
+const _home = 'Главная — рецепты';
+
+class _SaveApi extends ApiClient {
+  _SaveApi() : super(onAuthError: () async {});
+
+  late Completer<http.Response> response;
+
+  @override
+  Future<http.Response> post(String endpoint, Map<String, dynamic> body) {
+    expect(endpoint, '/recipe/evolve');
+    response = Completer<http.Response>();
+    return response.future;
+  }
+}
 
 class _Router extends RootStackRouter {
   @override
   Map<String, PageFactory> get pagesMap => {
-        _originName: (data) =>
-            AutoRoutePage<dynamic>(routeData: data, child: const _Stub()),
+        RootRoute.name: (data) => AutoRoutePage<dynamic>(
+              routeData: data,
+              child:
+                  const AutoTabsRouter(routes: [RecipesRoute(), PacksRoute()]),
+            ),
+        RecipesRoute.name: (data) =>
+            AutoRoutePage<dynamic>(routeData: data, child: const _Stub(_home)),
+        PacksRoute.name: (data) => AutoRoutePage<dynamic>(
+            routeData: data, child: const _Stub(_origin)),
         RecipeBuilderRoute.name: (data) {
           final args = data.argsAs<RecipeBuilderRouteArgs>();
 
@@ -72,7 +95,15 @@ class _Router extends RootStackRouter {
 
   @override
   List<AutoRoute> get routes => [
-        AutoRoute(page: const PageInfo(_originName), path: '/', initial: true),
+        AutoRoute(
+          page: RootRoute.page,
+          path: '/',
+          initial: true,
+          children: [
+            AutoRoute(page: RecipesRoute.page, path: 'recipes'),
+            AutoRoute(page: PacksRoute.page, path: 'packs', initial: true),
+          ],
+        ),
         AutoRoute(page: RecipeBuilderRoute.page, path: '/recipe/edit'),
       ];
 }
@@ -116,6 +147,7 @@ RecipeData _recipe({int steps = 3}) => RecipeData(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late _SaveApi api;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -124,15 +156,15 @@ void main() {
     ActiveBrews.load();
 
     await GetIt.instance.reset();
-    GetIt.instance
-        .registerSingleton<ApiClient>(ApiClient(onAuthError: () async {}));
+    api = _SaveApi();
+    GetIt.instance.registerSingleton<ApiClient>(api);
   });
 
   /// Поднимает приложение и открывает конструктор поверх «Откуда пришли».
   ///
   /// Окно по умолчанию — телефон, на котором шаги ниже края; [height] выше —
   /// чтобы все шаги были видны без прокрутки.
-  Future<void> openBuilder(
+  Future<_Router> openBuilder(
     WidgetTester tester, {
     int steps = 3,
     double height = 800,
@@ -158,7 +190,8 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.text(_origin), findsOneWidget);
 
     // Без await: push отдаёт результат экрана и ждёт, пока тот закроется.
     unawaited(router.push(
@@ -166,6 +199,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeBuilderPage), findsOneWidget);
+    return router;
   }
 
   /// Правка, которую жалко потерять: раскрыть первый шаг и убрать его.
@@ -189,6 +223,42 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('сохранение рецепта', () {
+    testWidgets('успешное сохранение открывает вкладку «Рецепты»',
+        (tester) async {
+      final router = await openBuilder(tester);
+      await makeDirty(tester);
+
+      await tester.tap(find.text('Сохранить'));
+      await tester.pump();
+      expect(find.byType(RecipeBuilderPage), findsOneWidget);
+
+      api.response.complete(http.Response('{"id": 42}', 200));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_home), findsOneWidget);
+      expect(find.byType(RecipeBuilderPage), findsNothing);
+      expect(router.stack.map((page) => page.routeData.name), [RootRoute.name]);
+    });
+
+    testWidgets('ошибка сохранения оставляет правки в редакторе',
+        (tester) async {
+      await openBuilder(tester);
+      await makeDirty(tester);
+
+      await tester.tap(find.text('Сохранить'));
+      api.response.complete(http.Response('', 403));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Не сохранилось'), findsOneWidget);
+      expect(find.text('Шаг 1'), findsNothing);
+      final save = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Сохранить'),
+      );
+      expect(save.onPressed, isNotNull);
+    });
+  });
 
   group('уход с несохранёнными правками', () {
     testWidgets('стрелкой: «Уйти» уводит, а не спрашивает снова',

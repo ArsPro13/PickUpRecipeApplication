@@ -21,10 +21,7 @@
 // А вот «эту чашку вы не оценили» приезжает вместе со списком одним полем
 // (has_estimation) и стоит ноль запросов.
 //
-// Кружка со звездой на карточке больше нет: владелец читал её как «добавить
-// в избранное» и попросил убрать. Оценить чашку по-прежнему можно — нажатием
-// на саму метку «Не оценено»: метка говорит, чего не хватает, и она же ведёт
-// это исправить.
+// Кнопка «Оценить» открывает оценку чашки конкретной версии рецепта.
 //
 // Про жест не написано, он показан: верхняя карточка первой стопки один раз
 // за сессию уходит вбок и возвращается. Точки показывают выбранную версию.
@@ -610,26 +607,12 @@ class _VersionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    // Черновик не «неоценён»: его ещё не заваривали, оценивать нечего.
-    final rated = version.rated || version.draft;
+    final canRate = !version.rated && !version.draft;
     final radius = hero ? AppRadius.large : AppRadius.medium;
 
     return Material(
       color: context.colors.secondaryContainer,
-      // Обводка, а не заливка: заливка спорила бы с фотографией пачки,
-      // которая занимает левые четыре десятых карточки.
-      //
-      // Обводка — часть формы карточки и рисуется ПОВЕРХ содержимого. Раньше
-      // она жила в Ink, то есть под ним, и фото её накрывало: прямоугольный
-      // снимок ложился на скругление рамки, и в левых углах её не было. Справа
-      // под рамкой пусто, поэтому там она оставалась целой.
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: rated
-            ? BorderSide.none
-            : BorderSide(color: context.colors.primary, width: AppStroke.thick),
-      ),
-      borderOnForeground: true,
+      borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       child: InkWell(
@@ -660,12 +643,15 @@ class _VersionCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          // Версия подписана тем, чем она приходится той,
-                          // по которой заваривают: «текущая» или «прошлая».
-                          Flexible(
-                            child: Text(
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.s1,
+                          runSpacing: AppSpacing.s1,
+                          children: [
+                            Text(
                               version.draft
                                   ? texts.recipesDraft
                                   : (latest
@@ -679,14 +665,30 @@ class _VersionCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          if (!rated) ...[
-                            const SizedBox(width: AppSpacing.s2),
-                            Flexible(
-                              child: _NotRated(version: version, pack: pack),
-                            ),
+                            if (canRate)
+                              OutlinedButton(
+                                onPressed: () => context.router.push(
+                                  RatingRoute(
+                                    recipe: version.recipe,
+                                    pack: pack,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: context.colors.primary,
+                                  minimumSize: const Size(0, AppSpacing.s8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.s2,
+                                    vertical: AppSpacing.s1,
+                                  ),
+                                  tapTargetSize: MaterialTapTargetSize.padded,
+                                  textStyle: context.texts.labelSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                child: Text(texts.brewRate),
+                              ),
                           ],
-                        ],
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.s2),
                       // Показатели метками, а не строкой текста: цвет метки
@@ -730,49 +732,6 @@ class _VersionCard extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// «Не оценено» — и вход в оценку.
-///
-/// Раньше рядом стоял залитый кружок со звездой. Его читали как «добавить в
-/// избранное», и владелец попросил его убрать. Метка без выхода была бы
-/// упрёком, поэтому выходом стала она сама: нажатие ведёт на оценку именно
-/// этой версии. Цель для пальца — во всю высоту строки, а не по буквам.
-class _NotRated extends StatelessWidget {
-  const _NotRated({required this.version, required this.pack});
-
-  final RecipeVersion version;
-  final PackData? pack;
-
-  @override
-  Widget build(BuildContext context) {
-    final texts = AppLocalizations.of(context);
-
-    return Semantics(
-      button: true,
-      label: texts.brewRate,
-      child: InkWell(
-        onTap: () => context.router.push(
-          RatingRoute(recipe: version.recipe, pack: pack),
-        ),
-        borderRadius: AppRadius.small,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s1),
-          child: Text(
-            texts.recipesNotRated,
-            style: context.texts.labelSmall?.copyWith(
-              color: context.colors.primary,
-              fontWeight: FontWeight.w600,
-              decoration: TextDecoration.underline,
-              decorationColor: context.colors.primary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),
