@@ -1170,10 +1170,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Укажите дату обжарки перед сохранением.';
 
   @override
-  String get packRecognitionConsent =>
-      'Фото этикетки из камеры или галереи отправляется в RouterAI для заполнения полей.';
-
-  @override
   String get packRecognitionLoading => 'Читаем этикетку…';
 
   @override

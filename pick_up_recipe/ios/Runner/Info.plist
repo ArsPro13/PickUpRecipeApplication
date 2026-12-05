@@ -27,11 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Alllow cam?</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>to recognise a pack</string>
+	<string>Use the camera to scan QR codes and photograph coffee labels.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow?</string>
+	<string>Choose a coffee label photo to add the coffee to your collection.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

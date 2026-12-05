@@ -359,7 +359,6 @@
   "rateParamDose": "Dose",
   "packFormTitle": "Nuova confezione",
   "packRecognitionChooseDate": "Seleziona la data di tostatura prima di salvare.",
-  "packRecognitionConsent": "La foto dell’etichetta che scatti o selezioni viene inviata a RouterAI per compilare i campi.",
   "packRecognitionLoading": "Lettura dell’etichetta…",
   "packRecognitionLoadingNote": "I dettagli rilevati appariranno nei campi qui sotto.",
   "packRecognitionReview": "Verifica i campi compilati",

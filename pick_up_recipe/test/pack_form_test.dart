@@ -311,7 +311,7 @@ void main() {
       await pumpForm(tester, router: router, content: content);
       final texts = textsOf(tester);
       expect(api.photoRequests, 0);
-      expect(find.text(texts.packRecognitionConsent), findsOneWidget);
+      expect(find.textContaining('RouterAI'), findsNothing);
       await tester.tap(find.text(texts.packFormPhotoTake));
       await tester.pump();
       expect(picker.sources, [ImageSource.camera]);

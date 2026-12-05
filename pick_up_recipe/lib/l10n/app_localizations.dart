@@ -1966,12 +1966,6 @@ abstract class AppLocalizations {
   /// **'Укажите дату обжарки перед сохранением.'**
   String get packRecognitionChooseDate;
 
-  /// No description provided for @packRecognitionConsent.
-  ///
-  /// In ru, this message translates to:
-  /// **'Фото этикетки из камеры или галереи отправляется в RouterAI для заполнения полей.'**
-  String get packRecognitionConsent;
-
   /// No description provided for @packRecognitionLoading.
   ///
   /// In ru, this message translates to:

@@ -82,8 +82,6 @@ class _InsertingPackInfoCameraWidgetState
           )
         else
           _PhotoPreview(base64Image: image),
-        const SizedBox(height: AppSpacing.s2),
-        Text(texts.packRecognitionConsent, style: context.texts.labelSmall),
         const SizedBox(height: AppSpacing.s3),
         Row(
           children: [

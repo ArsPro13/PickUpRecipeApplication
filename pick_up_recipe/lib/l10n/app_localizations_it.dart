@@ -1152,10 +1152,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Seleziona la data di tostatura prima di salvare.';
 
   @override
-  String get packRecognitionConsent =>
-      'La foto dell’etichetta che scatti o selezioni viene inviata a RouterAI per compilare i campi.';
-
-  @override
   String get packRecognitionLoading => 'Lettura dell’etichetta…';
 
   @override

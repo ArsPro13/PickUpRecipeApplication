@@ -646,7 +646,6 @@
   "packFormTitle": "New pack",
 
   "packRecognitionChooseDate": "Choose a roast date before saving.",
-  "packRecognitionConsent": "The label photo you take or select is sent to RouterAI to fill in the fields.",
   "packRecognitionLoading": "Reading the label…",
   "packRecognitionLoadingNote": "The details we find will appear in the fields below.",
   "packRecognitionReview": "Review the filled fields",

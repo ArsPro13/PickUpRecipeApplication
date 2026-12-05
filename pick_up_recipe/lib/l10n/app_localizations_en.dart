@@ -1147,10 +1147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packRecognitionChooseDate => 'Choose a roast date before saving.';
 
   @override
-  String get packRecognitionConsent =>
-      'The label photo you take or select is sent to RouterAI to fill in the fields.';
-
-  @override
   String get packRecognitionLoading => 'Reading the label…';
 
   @override

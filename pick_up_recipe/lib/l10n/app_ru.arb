@@ -1802,7 +1802,6 @@
   },
 
   "packRecognitionChooseDate": "Укажите дату обжарки перед сохранением.",
-  "packRecognitionConsent": "Фото этикетки из камеры или галереи отправляется в RouterAI для заполнения полей.",
   "packRecognitionLoading": "Читаем этикетку…",
   "packRecognitionLoadingNote": "Найденные данные появятся в полях ниже.",
   "packRecognitionReview": "Проверьте заполненные поля",
