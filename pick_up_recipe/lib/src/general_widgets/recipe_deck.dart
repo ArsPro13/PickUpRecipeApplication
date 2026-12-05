@@ -15,13 +15,8 @@
 //     выглядели соседними карточками, а не историей одного рецепта.
 // Барабан оставляет стопку и делает её листаемой жестом, который знают все.
 //
-// Оценка на карточке есть, но не числом: показывается только ОТСУТСТВИЕ
-// оценки. Сама оценка лежит в `/recipe/estimations` по одному запросу на
-// рецепт, и платить двадцатью запросами за двадцать звёзд в списке не за что.
-// А вот «эту чашку вы не оценили» приезжает вместе со списком одним полем
-// (has_estimation) и стоит ноль запросов.
-//
-// Кнопка «Оценить» открывает оценку чашки конкретной версии рецепта.
+// Каждая отправка оценки добавляет новую запись к версии рецепта.
+// Так можно оценить следующую чашку после повторного заваривания.
 //
 // Про жест не написано, он показан: верхняя карточка первой стопки один раз
 // за сессию уходит вбок и возвращается. Точки показывают выбранную версию.
@@ -607,7 +602,7 @@ class _VersionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final canRate = !version.rated && !version.draft;
+    final canRate = !version.draft;
     final radius = hero ? AppRadius.large : AppRadius.medium;
 
     return Material(
@@ -639,56 +634,25 @@ class _VersionCard extends StatelessWidget {
               Expanded(
                 flex: 6,
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.s3),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s3, AppSpacing.s3, AppSpacing.s3, 0,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppSpacing.s1,
-                          runSpacing: AppSpacing.s1,
-                          children: [
-                            Text(
-                              version.draft
-                                  ? texts.recipesDraft
-                                  : (latest
-                                      ? texts.recipesCurrent
-                                      : texts.recipesPastVersion),
-                              style: context.texts.labelSmall?.copyWith(
-                                color: version.draft
-                                    ? context.colors.primary
-                                    : null,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (canRate)
-                              OutlinedButton(
-                                onPressed: () => context.router.push(
-                                  RatingRoute(
-                                    recipe: version.recipe,
-                                    pack: pack,
-                                  ),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: context.colors.primary,
-                                  minimumSize: const Size(0, AppSpacing.s8),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.s2,
-                                    vertical: AppSpacing.s1,
-                                  ),
-                                  tapTargetSize: MaterialTapTargetSize.padded,
-                                  textStyle: context.texts.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                child: Text(texts.brewRate),
-                              ),
-                          ],
+                      Text(
+                        version.draft
+                            ? texts.recipesDraft
+                            : (latest
+                                ? texts.recipesCurrent
+                                : texts.recipesPastVersion),
+                        style: context.texts.labelSmall?.copyWith(
+                          color: version.draft
+                              ? context.colors.primary
+                              : null,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: AppSpacing.s2),
                       // Показатели метками, а не строкой текста: цвет метки
@@ -718,14 +682,48 @@ class _VersionCard extends StatelessWidget {
                         ],
                       ),
                       const Spacer(),
-                      Row(
-                        children: [
-                          const Spacer(),
-                          _EditButton(version: version, pack: pack),
-                          const SizedBox(width: AppSpacing.s2),
-                          _PlayButton(
-                              version: version, pack: pack, filled: hero),
-                        ],
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: AppSizes.tapTarget,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            if (canRate) ...[
+                              Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: OutlinedButton(
+                                    onPressed: () => context.router.push(
+                                      RatingRoute(
+                                        recipe: version.recipe,
+                                        pack: pack,
+                                      ),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: context.colors.primary,
+                                      minimumSize: const Size(0, AppSpacing.s8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.s2,
+                                        vertical: AppSpacing.s1,
+                                      ),
+                                      tapTargetSize: MaterialTapTargetSize.padded,
+                                      textStyle: context.texts.bodySmall?.copyWith(
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    child: Text(texts.brewRate),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.s1),
+                            ],
+                            _EditButton(version: version, pack: pack),
+                            const SizedBox(width: AppSpacing.s2),
+                            _PlayButton(
+                                version: version, pack: pack, filled: hero),
+                          ],
+                        ),
                       ),
                     ],
                   ),

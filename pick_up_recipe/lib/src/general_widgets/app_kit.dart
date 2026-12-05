@@ -25,6 +25,8 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.flat = false,
     this.borderColor,
+    this.borderRadius = AppRadius.medium,
+    this.clipBehavior = Clip.none,
   });
 
   final Widget child;
@@ -35,6 +37,8 @@ class AppCard extends StatelessWidget {
   final bool flat;
 
   final Color? borderColor;
+  final BorderRadius borderRadius;
+  final Clip clipBehavior;
 
   @override
   Widget build(BuildContext context) {
@@ -44,19 +48,20 @@ class AppCard extends StatelessWidget {
     // почти не видна на светлом фоне, и стопка карточек сливалась в один лист.
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: AppRadius.medium,
+        borderRadius: borderRadius,
         boxShadow: flat ? null : context.shadows.level1,
       ),
       child: Material(
         color: context.colors.secondaryContainer,
-        borderRadius: AppRadius.medium,
+        borderRadius: borderRadius,
+        clipBehavior: clipBehavior,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.medium,
+          borderRadius: borderRadius,
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              borderRadius: AppRadius.medium,
+              borderRadius: borderRadius,
               border: border == null ? null : Border.all(color: border),
             ),
             child: child,

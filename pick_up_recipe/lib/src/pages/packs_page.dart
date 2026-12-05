@@ -15,8 +15,6 @@ import '../../l10n/app_localizations.dart';
 import '../../routing/app_router.dart';
 import '../features/packs/application/state/active_packs_state.dart';
 import '../features/packs/domain/models/pack_model.dart';
-import '../features/recipes/application/state/recipes_list_state.dart'
-    show formatRecipeDate;
 import '../general_widgets/app_icon.dart';
 import '../general_widgets/grinder_button.dart';
 import '../general_widgets/unfinished_rating_plate.dart';
@@ -162,9 +160,7 @@ class _PacksPageState extends ConsumerState<PacksPage> {
   }
 }
 
-/// Карточка пачки: фото, название, обжарщик с датой и статус допитой пачки.
-///
-/// Высоту задаёт фото, а при крупном шрифте карточка подстраивается под текст.
+/// Карточка пачки: фото слева, сведения о зерне и стрелка справа.
 class PackCard extends StatelessWidget {
   const PackCard({
     super.key,
@@ -175,122 +171,124 @@ class PackCard extends StatelessWidget {
   final PackData pack;
   final VoidCallback? onTap;
 
-  static const double _photoWidth = AppSpacing.s18;
+  static const double _photoFraction = 0.3;
+  static const double _minHeight = 104;
 
   @override
   Widget build(BuildContext context) {
     final done = !pack.isActive;
+    final country = pack.packCountry.trim();
+    final origin = _origin(country);
+    final producer = pack.roasterName.trim();
 
     final card = AppCard(
       onTap: onTap,
       // Допитая пачка уходит в тень, но не прячется: по ней ещё смотрят
       // рецепты — плоская рамка вместо поднятой поверхности.
       flat: done,
-      padding: const EdgeInsets.all(AppSpacing.s3),
-      child: Row(
-        children: [
-          _Photo(image: pack.packImage, roastLevel: pack.roastLevel),
-          const SizedBox(width: AppSpacing.s4),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+      borderRadius: AppRadius.medium,
+      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.zero,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final photoWidth = constraints.maxWidth * _photoFraction;
+
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _minHeight),
+            child: Stack(
+              alignment: AlignmentDirectional.centerStart,
               children: [
-                Text(
-                  pack.packName,
-                  style: context.texts.bodyLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: photoWidth,
+                  child: PackImage(
+                    base64Image: pack.packImage,
+                    roastLevel: pack.roastLevel,
+                    showRoastLabel: false,
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.s1),
-                Text(
-                  _subtitle(AppLocalizations.of(context)),
-                  style: context.texts.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    photoWidth + AppSpacing.s3,
+                    AppSpacing.s2,
+                    AppSpacing.s3,
+                    AppSpacing.s2,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _valueOrDash(country),
+                              style: context.texts.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppSpacing.s1),
+                            Text(
+                              _valueOrDash(origin),
+                              style: context.texts.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: AppSpacing.s1),
+                            Text(
+                              _valueOrDash(producer),
+                              style: context.texts.labelSmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s2),
+                      AppIcon(
+                        AppIcons.uiForward,
+                        size: AppSizes.icon16,
+                        color: context.colors.secondary,
+                      ),
+                    ],
+                  ),
                 ),
-                if (done) ...[
-                  const SizedBox(height: AppSpacing.s2),
-                  const _FinishedTag(),
-                ],
               ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.s2),
-          AppIcon(
-            AppIcons.uiForward,
-            size: AppSizes.icon20,
-            color: context.colors.secondary,
-          ),
-        ],
+          );
+        },
       ),
     );
 
-    // Приглушается карточка целиком, а не каждая строка по отдельности:
-    // иначе рамка остаётся яркой и спорит с содержимым.
-    return done ? Opacity(opacity: 0.55, child: card) : card;
+    return done
+        ? Semantics(
+            label: AppLocalizations.of(context).packsFinished,
+            child: Opacity(opacity: 0.55, child: card),
+          )
+        : card;
   }
 
-  /// «Tasty Coffee · 28 июля». Без обжарщика остаётся страна и сорт: пустая
-  /// строка на его месте читалась бы как потерянные данные.
-  String _subtitle(AppLocalizations texts) {
-    final date = formatRecipeDate(texts, pack.packDate);
-    if (pack.roasterName.isNotEmpty) return '${pack.roasterName} · $date';
+  // В API есть регион, но нет отдельного поля для фермы. У старых пачек
+  // сведения о лоте могут остаться только в названии.
+  String _origin(String country) {
+    final region = pack.region.trim();
+    if (region.isNotEmpty) return region;
 
-    final origin = [pack.packCountry, pack.packVariety]
-        .where((it) => it.isNotEmpty)
-        .join(' · ');
-    return origin.isEmpty ? date : '$origin · $date';
-  }
-}
-
-class _FinishedTag extends StatelessWidget {
-  const _FinishedTag();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s2,
-        vertical: AppSpacing.s1 / 2,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.rounded,
-        border: Border.all(color: context.palette.border),
-      ),
-      child: Text(
-        AppLocalizations.of(context).packsFinished,
-        style: context.texts.labelSmall,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    final name = pack.packName.trim();
+    if (country.isEmpty) return name;
+    final countryPrefix = RegExp(
+      '^${RegExp.escape(country)}(?:[\\s·,–—-]+|\$)',
+      caseSensitive: false,
+      unicode: true,
     );
+    return name.replaceFirst(countryPrefix, '');
   }
-}
 
-/// Фото пачки. Приходит base64-строкой прямо из БД.
-///
-/// Пропорция 3:4 — как на упаковке: квадрат обрезает высокие пачки по самому
-/// заметному, по имени зерна.
-class _Photo extends StatelessWidget {
-  const _Photo({required this.image, required this.roastLevel});
-
-  final String image;
-  final String roastLevel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: PackCard._photoWidth,
-      height: PackCard._photoWidth * 4 / 3,
-      decoration: BoxDecoration(
-        color: context.palette.border,
-        borderRadius: AppRadius.medium,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: PackImage(base64Image: image, roastLevel: roastLevel),
-    );
-  }
+  String _valueOrDash(String value) => value.isEmpty ? '—' : value;
 }
 
 /// Картинка пачки с запасным значком.

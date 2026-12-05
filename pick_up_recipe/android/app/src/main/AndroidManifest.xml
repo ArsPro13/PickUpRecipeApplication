@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- INTERNET нужен релизной сборке.
 
          Раньше это разрешение стояло только в src/debug и src/profile —
@@ -82,17 +83,12 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
-    <!-- Камера — распознавание пачки по фото и сканирование кода.
-         Хранилище — выбор снимка из галереи; на Android 13+ его заменяет
-         READ_MEDIA_IMAGES, поэтому старые разрешения ограничены по версии,
-         иначе Google Play спросит, зачем приложению доступ ко всем файлам. -->
+    <!-- Камера читает код и снимает этикетку. Для галереи системный
+         выбор фото даёт доступ только к выбранному файлу. -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
 
 </manifest>

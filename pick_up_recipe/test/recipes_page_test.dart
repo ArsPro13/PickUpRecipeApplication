@@ -274,7 +274,7 @@ void main() {
     await tester.tap(_playButtons.last);
     expect(router.pushed.single.routeName, BrewRoute.name);
 
-    await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate));
+    await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate).last);
     expect(router.pushed.last.routeName, RatingRoute.name);
   });
 
@@ -566,15 +566,17 @@ void main() {
     });
   });
 
-  group('неоценённая чашка', () {
-    testWidgets('у оценённой версии нет кнопки оценки', (tester) async {
-      await pumpRecipes(tester);
-
-      expect(find.widgetWithText(OutlinedButton, ru.brewRate), findsNothing);
+  group('оценка чашки', () {
+    testWidgets('оценённую версию можно оценить снова', (tester) async {
+      final router = await pumpRecipes(tester, versions: [
+        _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15),
+      ]);
+      await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate).last);
+      expect((router.pushed.single.args as RatingRouteArgs).recipe.id, 301);
       expect(_starButtons, findsNothing);
     });
 
-    testWidgets('кнопка оценки стоит справа от подписи версии', (tester) async {
+    testWidgets('кнопка оценки в одном ряду с правкой и запуском', (tester) async {
       // Верхняя карточка стопки — самая свежая версия: её и не оценили.
       await pumpRecipes(tester, versions: [
         _recipe(id: 301, date: '2026-09-09T10:00:00Z', load: 15, rated: false),
@@ -582,12 +584,17 @@ void main() {
         _recipe(id: 303, date: '2026-09-07T10:00:00Z', load: 17),
       ]);
 
-      final rateButton = find.widgetWithText(OutlinedButton, ru.brewRate);
+      final rateButton = find.widgetWithText(OutlinedButton, ru.brewRate).last;
       expect(rateButton, findsOneWidget);
-      final labelCenter = tester.getCenter(find.text(ru.recipesCurrent));
+      final editCenter = tester.getCenter(_editButtons.last);
+      final playCenter = tester.getCenter(_playButtons.last);
       final buttonCenter = tester.getCenter(rateButton);
-      expect(buttonCenter.dy, closeTo(labelCenter.dy, 1));
-      expect(buttonCenter.dx, greaterThan(labelCenter.dx));
+      expect(tester.getTopLeft(rateButton).dx,
+          closeTo(tester.getTopLeft(find.text(ru.recipesCurrent)).dx, 1));
+      expect(buttonCenter.dy, closeTo(editCenter.dy, 1));
+      expect(buttonCenter.dy, closeTo(playCenter.dy, 1));
+      expect(buttonCenter.dx, lessThan(editCenter.dx));
+      expect(editCenter.dx, lessThan(playCenter.dx));
       expect(_starButtons, findsNothing,
           reason: 'звезду читали как «в избранное» — её убрали');
     });
@@ -599,7 +606,7 @@ void main() {
         _recipe(id: 302, date: '2026-09-08T10:00:00Z', load: 16),
       ]);
 
-      await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate));
+      await tester.tap(find.widgetWithText(OutlinedButton, ru.brewRate).last);
       await tester.pumpAndSettle();
 
       final route = router.pushed.last;
