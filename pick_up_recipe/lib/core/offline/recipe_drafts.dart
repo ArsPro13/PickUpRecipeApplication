@@ -45,6 +45,7 @@ String recipeFingerprint(RecipeData recipe) {
 
   map.remove('id');
   map.remove('date');
+  map.remove('scale_basis');
   map.remove('has_estimation');
   map.remove('last_brewed_at');
   for (final step in (map['steps'] as List<dynamic>? ?? const [])) {

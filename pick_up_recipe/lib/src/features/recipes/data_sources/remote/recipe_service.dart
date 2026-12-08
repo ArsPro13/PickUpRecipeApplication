@@ -6,6 +6,7 @@ import 'package:pick_up_recipe/core/library_revision.dart';
 import 'package:pick_up_recipe/core/logger.dart';
 import 'package:pick_up_recipe/core/offline/brew_log.dart';
 import 'package:pick_up_recipe/core/offline/local_recipes.dart';
+import 'package:pick_up_recipe/core/offline/offline_cache.dart';
 import 'package:pick_up_recipe/core/offline/offline_exception.dart';
 import 'package:pick_up_recipe/core/offline/outbox.dart';
 import 'package:pick_up_recipe/core/offline/recipe_drafts.dart';
@@ -44,6 +45,19 @@ class RecipeService {
       rethrow;
     }
     return null;
+  }
+
+  static RecipeData? cachedBaseRecipe(String device) {
+    final body = OfflineCache.body('recipe_base:$device');
+    if (body == null) return null;
+    try {
+      return RecipeData.fromResponse(RecipeResponseModel.fromJson(
+          jsonDecode(body) as Map<String, dynamic>));
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    }
   }
 
   /// Справочный рецепт метода — с него начинается ветка «у обжарщика нет
@@ -421,6 +435,7 @@ Map<String, dynamic> evolvePayload(RecipeData recipe) {
     'grinder_id': recipe.grinderId,
     'grind_step': recipe.grindStep,
     'water': recipe.water,
+    if (recipe.scaleBasis != null) 'scale_basis': recipe.scaleBasis,
     'load': recipe.load,
     'time': recipe.time,
     'device': recipe.device,

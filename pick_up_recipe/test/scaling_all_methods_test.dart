@@ -138,6 +138,25 @@ void main() {
             same.recipe.toJson().toString(), method.recipe.toJson().toString());
       });
 
+      test('несколько изменений объёма и возврат после сохранения', () {
+        final base = method.recipe;
+        final twice = nearestOnWheel(wheel, base.water * 2);
+        final large = nearestOnWheel(wheel, base.water * 3);
+        RecipeData at(RecipeData recipe, int water) => scaleRecipe(
+              base: recipe,
+              water: water,
+              profile: profile,
+              labels: labels,
+            ).recipe;
+        final saved = copyRecipe(at(base, twice));
+        final next = at(saved, large);
+        expect(jsonEncode(next), jsonEncode(at(base, large)));
+        expect(scaleWheelValues(next, profile), wheel);
+        final smaller = at(copyRecipe(next), wheel.first);
+        expect(jsonEncode(smaller), jsonEncode(at(base, wheel.first)));
+        expect(jsonEncode(at(smaller, base.water)), jsonEncode(base));
+      });
+
       for (final factor in [2.0, 3.0]) {
         test('×${factor.round()}: можно заварить', () {
           final water = nearestOnWheel(wheel, method.recipe.water * factor);

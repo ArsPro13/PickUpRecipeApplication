@@ -21,6 +21,10 @@ class RecipeResponseModel {
   @JsonKey(name: "grind_sub_step")
   late String? grindSubStep;
 
+  /// Исходные параметры пересчёта и отпечаток полученной версии.
+  @JsonKey(name: 'scale_basis', includeIfNull: false)
+  Map<String, dynamic>? scaleBasis;
+
   late int water;
 
   late double load;
@@ -81,6 +85,7 @@ class RecipeResponseModel {
     required this.grindStep,
     required this.grindSubStep,
     required this.water,
+    this.scaleBasis,
     required this.load,
     required this.time,
     required this.date,

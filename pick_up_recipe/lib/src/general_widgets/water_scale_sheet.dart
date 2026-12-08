@@ -39,6 +39,7 @@ Future<int?> showWaterScaleSheet(
   required int current,
   required String unit,
   required ScaledRecipe Function(int water) preview,
+  String? previousGrindStep,
 }) {
   return showWheelSheet<int>(
     context,
@@ -48,6 +49,7 @@ Future<int?> showWaterScaleSheet(
       current: current,
       unit: unit,
       preview: preview,
+      previousGrindStep: previousGrindStep,
     ),
   );
 }
@@ -59,6 +61,7 @@ class _WaterScaleSheet extends StatefulWidget {
     required this.current,
     required this.unit,
     required this.preview,
+    this.previousGrindStep,
   });
 
   final List<int> values;
@@ -66,6 +69,7 @@ class _WaterScaleSheet extends StatefulWidget {
   final int current;
   final String unit;
   final ScaledRecipe Function(int water) preview;
+  final String? previousGrindStep;
 
   @override
   State<_WaterScaleSheet> createState() => _WaterScaleSheetState();
@@ -126,6 +130,8 @@ class _WaterScaleSheetState extends State<_WaterScaleSheet> {
       ),
       footer: WaterScaleSummary(
         scaled: widget.preview(_shown),
+        sameVolume: _shown == widget.baseWater,
+        previousGrindStep: widget.previousGrindStep,
         unit: widget.unit,
       ),
       secondaryLabel: texts.brewWaterAsInRecipe,
@@ -146,9 +152,16 @@ class _WaterScaleSheetState extends State<_WaterScaleSheet> {
 ///
 /// Отдельным виджетом: его проверяют тестом без шторки.
 class WaterScaleSummary extends StatelessWidget {
-  const WaterScaleSummary({super.key, required this.scaled, this.unit = ''});
+  const WaterScaleSummary(
+      {super.key,
+      required this.scaled,
+      this.unit = '',
+      this.sameVolume,
+      this.previousGrindStep});
 
   final ScaledRecipe scaled;
+  final bool? sameVolume;
+  final String? previousGrindStep;
 
   /// «мл» или «г» — как подписан барабан. Пусто — «мл».
   final String unit;
@@ -165,7 +178,7 @@ class WaterScaleSummary extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-    if (scaled.isOriginal) {
+    if (sameVolume ?? scaled.isOriginal) {
       return SizedBox(
         height: _line * 2 + AppSpacing.s1,
         width: double.infinity,
@@ -271,7 +284,7 @@ class WaterScaleSummary extends StatelessWidget {
       // Деления с сервера приходят как «27.0» — на экране они «27».
       final label = grinderDivisionLabel(now);
       final clicks = grindClicksLabel(label, texts);
-      final was = scaled.baseGrindStep;
+      final was = previousGrindStep ?? scaled.baseGrindStep;
       if (scaled.grindStep == null ||
           was == null ||
           grinderDivisionLabel(was) == label) {

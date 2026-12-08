@@ -26,6 +26,7 @@ import '../../../grinders/domain/grinder_scales.dart';
 import '../../../grinders/domain/models/grinder_model.dart';
 import '../models/recipe_data_model.dart';
 import '../models/recipe_step_model.dart';
+import 'recipe_scale_basis.dart';
 import 'scaling_profile.dart';
 
 /// Пределы барабана, мл. Меньше — слой слишком тонкий даже для одной чашки,
@@ -293,11 +294,19 @@ ScaledRecipe scaleRecipe({
   int? grinderId,
   String? size,
   ScaleLabels labels = const ScaleLabels(),
+  // Для сверки старых версий с историей: прежний расчёт оставлял авторскую
+  // доливку и лёд без изменений и вставлял дополнительную доливку отдельно.
+  bool replayLegacyDilution = false,
 }) {
-  final usedSize = size ?? recipeSize(base, profile);
-  // Та же вода — тот же рецепт, до секунды: округление до 5 с иначе поправило
-  // бы шаги, которые никто не просил трогать.
+  // Уже выбранная вода сохраняет открытую версию вплоть до id её шагов.
   if (water == base.water || water <= 0 || base.water <= 0) {
+    return _original(
+        base, profile, baseClick, size ?? recipeSize(base, profile));
+  }
+  base = scalingSource(base);
+  final usedSize = size ?? recipeSize(base, profile);
+  // При возврате к основе восстанавливаем даже авторское округление времени.
+  if (water == base.water) {
     return _original(base, profile, baseClick, usedSize);
   }
   final scaler = _Scaler(
@@ -316,7 +325,8 @@ ScaledRecipe scaleRecipe({
     ScalingFamily.percolation => scaler.percolation(grinderId),
     ScalingFamily.valve || ScalingFamily.immersion => scaler.immersion(),
     ScalingFamily.heated => scaler.heated(),
-    ScalingFamily.concentrate => scaler.concentrate(),
+    ScalingFamily.concentrate =>
+      scaler.concentrate(replayLegacyDilution: replayLegacyDilution),
     ScalingFamily.repeat => scaler.repeat(),
     ScalingFamily.parallel => scaler.parallel(),
     ScalingFamily.coldSteep => scaler.coldSteep(),
@@ -333,6 +343,7 @@ ScaledRecipe scaleRecipe({
 /// обязано попасть ровно в неё.
 List<int> scaleWheelValues(RecipeData base, ScalingProfile profile,
     {int? current}) {
+  base = scalingSource(base);
   if (profile.countsUnits) {
     return [
       for (var n = 1; n <= math.max(1, profile.maxUnits); n++) base.water * n,
@@ -1221,7 +1232,7 @@ class _Scaler {
   }
 
   // ── камера: концентрат с доливкой, а когда не влезает — заходы ──
-  ScaledRecipe concentrate() {
+  ScaledRecipe concentrate({required bool replayLegacyDilution}) {
     final total = _chamberWaterBase * k;
     var n = 1;
     var plan = _concentrate(total);
@@ -1241,6 +1252,19 @@ class _Scaler {
       lastPress = steps.lastIndexWhere((s) => s.kind != 'serve');
     }
 
+    // Авторская доливка и лёд приходятся на весь рецепт. При нескольких
+    // заходах у каждого своя доля, иначе остаток округления ушёл бы в камеру.
+    final perRun = k / n;
+    final afterPress = lastPress + 1;
+    final mergeDilution = !replayLegacyDilution &&
+        afterPress < steps.length &&
+        steps[afterPress].kind == 'dilute' &&
+        !base.steps[afterPress].isOptional &&
+        !base.steps[afterPress].untilUser;
+    final extraDilution = plan.bypass >= 1 ? plan.bypass : 0.0;
+    final extraTime = extraDilution > 0
+        ? math.max(5.0, extraDilution / profile.maxPourRate)
+        : 0.0;
     final out = <_Step>[];
     for (var run = 1; run <= n; run++) {
       for (var i = 0; i < steps.length; i++) {
@@ -1253,19 +1277,25 @@ class _Scaler {
               duration: math.max(s.duration, w / q0),
               run: r,
               runs: n));
+        } else if (!replayLegacyDilution && _isWater(s.kind)) {
+          final merge = mergeDilution && i == afterPress;
+          out.add(s.copy(
+            water: s.water * perRun + (merge ? extraDilution : 0),
+            duration: s.duration * perRun + (merge ? extraTime : 0),
+            run: r,
+            runs: n,
+          ));
         } else {
           out.add(s.copy(run: r, runs: n));
         }
-        if (i == lastPress && plan.bypass >= 1) {
+        if (i == lastPress && extraDilution > 0 && !mergeDilution) {
           out.add(_Step(
             kind: 'dilute',
-            // Аэропресс со льдом доливают холодной: горячая вода в чашке
-            // испортила бы весь смысл.
             label: (base.temperature ?? 90) < 40
                 ? labels.diluteCold
                 : labels.dilute,
-            water: plan.bypass,
-            duration: math.max(5, plan.bypass / profile.maxPourRate),
+            water: extraDilution,
+            duration: extraTime,
             source: -1,
             run: r,
             runs: n,
@@ -1276,6 +1306,9 @@ class _Scaler {
 
     // Камера мала — но, может, есть прибор побольше, где всё войдёт сразу.
     final whole = n > 1 || plan.bypass >= 1 ? _wholeIn(total) : null;
+    final bypassWater = out
+        .where((s) => s.kind == 'dilute')
+        .fold(0, (sum, s) => sum + s.water.round());
 
     return _finish(
       _Schedule(out, 0),
@@ -1289,14 +1322,14 @@ class _Scaler {
               parts: n, chamber: profile.chamberMl.round())
         else if (plan.bypass >= 1)
           ScaleWarning(ScaleWarningKind.bypass,
-              water: plan.bypass.round(), chamber: profile.chamberMl.round()),
+              water: bypassWater, chamber: profile.chamberMl.round()),
         if (whole != null)
           ScaleWarning(ScaleWarningKind.wholeIn,
               biggerSize: whole, sizeUnit: profile.sizeUnit),
       ],
       doseOverride: (plan.dose * n * 10).round() / 10,
       runs: n,
-      bypassWater: (plan.bypass * n).round(),
+      bypassWater: bypassWater,
     );
   }
 
@@ -1429,6 +1462,8 @@ class _Scaler {
         ..grindStep = click
         ..grindSubStep = null;
     }
+
+    recipe.scaleBasis = recipeScaleBasis(base, recipe);
 
     return ScaledRecipe(
       recipe: recipe,

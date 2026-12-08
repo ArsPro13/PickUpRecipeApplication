@@ -33,6 +33,7 @@ import 'package:pick_up_recipe/src/features/recipes/application/step_types_state
 import 'package:pick_up_recipe/src/features/recipes/domain/models/grind_descriptor_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_data_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_step_model.dart';
+import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_response_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/step_type_model.dart';
 import 'package:pick_up_recipe/src/features/recipes/data_sources/remote/recipe_service.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/scaling/recipe_scaler.dart';
@@ -397,6 +398,39 @@ void main() {
       expect(rich('В воронку 03 войдёт целиком'), findsOneWidget);
       expect(rich('Comandante C40: шкала кончается на 31'), findsOneWidget);
       expect(find.text('89 °C'), findsOneWidget);
+    });
+
+    testWidgets('повторно открытая версия V60 восстанавливает помол и шаги',
+        (tester) async {
+      final original = moziana();
+      final scaled = scaleRecipe(
+        base: original,
+        water: 750,
+        profile: ScalingProfile.builtIn(original.device)!,
+        scale: c40.modes,
+        baseClick: '27',
+        grinderId: c40.id,
+      ).recipe;
+      final payload = evolvePayload(scaled);
+      final reloaded = RecipeData.fromResponse(RecipeResponseModel.fromJson({
+        ...payload,
+        'id': 901,
+        'date': '2026-12-08',
+        'steps': [
+          for (final step
+              in (payload['steps'] as List).cast<Map<String, dynamic>>())
+            {...step, 'id': 100 + step['seq_num'], 'recipe_id': 901},
+        ],
+      }));
+      await pumpBrew(tester, reloaded);
+      await chooseWater(tester, 250);
+      expect(find.text('шаг 1 из 5'), findsOneWidget);
+      expect(find.text('15 г · 27 кликов'), findsOneWidget);
+      expect(find.text('92 °C'), findsOneWidget);
+      expect(rich('Пересчитано на 250 мл · было 750'), findsOneWidget);
+      await tester.tap(find.text('Вернуть'));
+      await tester.pumpAndSettle();
+      expect(find.text('шаг 1 из 9'), findsOneWidget);
     });
 
     testWidgets('«Вернуть» возвращает рецепт как есть', (tester) async {

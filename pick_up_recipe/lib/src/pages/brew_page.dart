@@ -51,6 +51,7 @@ import '../features/recipes/application/last_brew_cache.dart';
 import '../features/recipes/application/screen_wake.dart';
 import '../features/recipes/application/state/recipes_list_state.dart';
 import '../features/recipes/application/step_types_state.dart';
+import '../features/recipes/data_sources/remote/recipe_service.dart';
 import '../features/recipes/domain/brew_engine.dart';
 import '../features/recipes/domain/brew_step.dart';
 import '../features/recipes/domain/step_ending.dart';
@@ -58,6 +59,7 @@ import '../features/recipes/domain/brew_template.dart';
 import '../features/recipes/domain/models/grind_descriptor_model.dart';
 import '../features/recipes/domain/models/recipe_data_model.dart';
 import '../features/recipes/domain/models/step_type_model.dart';
+import '../features/recipes/domain/scaling/recipe_scale_basis.dart';
 import '../features/recipes/domain/scaling/recipe_scaler.dart';
 import '../features/recipes/domain/scaling/scaling_profile.dart';
 import '../general_widgets/app_bottom_nav.dart';
@@ -116,6 +118,8 @@ class _BrewPageState extends ConsumerState<BrewPage>
   /// таблице (его завели на сервере позже), и вода в строке не нажимается.
   late final ScalingProfile? _profile =
       ScalingProfile.builtIn(widget.recipe.device);
+
+  late final RecipeData _scaleSource = _resolveScaleSource();
 
   /// Рецепт на экране: пересчитанный или исходный.
   RecipeData get _recipe => _scaled?.recipe ?? widget.recipe;
@@ -604,16 +608,20 @@ class _BrewPageState extends ConsumerState<BrewPage>
   /// (с сервера или встроенная), а без неё — эталонной Comandante C40. Раньше
   /// без шкалы пересчёт не знал микронов деления, и у воронки клики стояли на
   /// месте при любом объёме — об этом и спросил владелец 04.11.
-  ScaledRecipe _scaleTo(int water) {
+  ScaledRecipe _scaleTo(int water) => _scaleFrom(_scaleSource, water);
+
+  ScaledRecipe _scaleFrom(RecipeData source, int water,
+      {bool replayLegacyDilution = false}) {
     final texts = AppLocalizations.of(context);
     final grinder = ref.read(grinderStateProvider).primary;
     final target = grinder ?? referenceGrinder;
-    final base = _grindOf(widget.recipe, grinder, texts,
-        ref.read(grindDescriptorsProvider).valueOrNull);
+    final base = _grindOf(
+        source, grinder, texts, ref.read(grindDescriptorsProvider).valueOrNull);
 
     return scaleRecipe(
-      base: widget.recipe,
+      base: source,
       water: water,
+      replayLegacyDilution: replayLegacyDilution,
       profile: _profile!,
       scale: target.knownModes,
       baseClick: base.isDivision ? base.value : null,
@@ -624,6 +632,38 @@ class _BrewPageState extends ConsumerState<BrewPage>
         diluteCold: texts.brewScaleDiluteCold,
       ),
     );
+  }
+
+  RecipeData _resolveScaleSource() {
+    final recipe = widget.recipe;
+    if (recipe.scaleBasis != null || recipe.packId == 0) {
+      return scalingSource(recipe);
+    }
+
+    final reference = RecipeService.cachedBaseRecipe(recipe.device);
+    final candidates = [
+      if (reference != null) reference,
+      for (final group in ref.read(recipesListProvider).groups)
+        if (group.packId == recipe.packId && group.method == recipe.device)
+          for (final version in group.versions.reversed)
+            if (!version.draft) version.recipe,
+    ];
+    return recoverScaleSource(
+      recipe,
+      candidates.where((candidate) => canScaleRecipe(candidate, _profile)),
+      (candidate, water) => _scaleFrom(scalingSource(candidate), water,
+              replayLegacyDilution: true)
+          .recipe,
+    );
+  }
+
+  String? _openedGrindStep(AppLocalizations texts) {
+    final reading = _grindOf(
+        widget.recipe,
+        ref.read(grinderStateProvider).primary,
+        texts,
+        ref.read(grindDescriptorsProvider).valueOrNull);
+    return reading.isDivision ? reading.value : null;
   }
 
   /// Вода с единицей: «500 мл», у эспрессо — «72 г» (вес в чашке).
@@ -755,14 +795,14 @@ class _BrewPageState extends ConsumerState<BrewPage>
     final texts = AppLocalizations.of(context);
     final water = await showWaterScaleSheet(
       context,
-      values:
-          scaleWheelValues(widget.recipe, _profile!, current: _recipe.water),
+      values: scaleWheelValues(_scaleSource, _profile!, current: _recipe.water),
       baseWater: widget.recipe.water,
       current: _recipe.water,
       unit: _template == BrewTemplate.shot
           ? texts.builderGram
           : texts.builderMillilitre,
       preview: _scaleTo,
+      previousGrindStep: _openedGrindStep(texts),
     );
 
     if (water == null || !mounted || water == _recipe.water) return;
@@ -1012,7 +1052,7 @@ class _BrewPageState extends ConsumerState<BrewPage>
                         if (scaled.grindStep != null &&
                             grinderDivisionLabel(scaled.grindStep!) !=
                                 grinderDivisionLabel(
-                                    scaled.baseGrindStep ?? ''))
+                                    _openedGrindStep(texts) ?? ''))
                           _StripItem.grind,
                         if (scaled.recipe.temperature !=
                             widget.recipe.temperature)
@@ -1053,6 +1093,7 @@ class _BrewPageState extends ConsumerState<BrewPage>
           // стоят в строке параметров.
           if (scaled != null && !_engine.isStarted)
             _ScaledBar(
+              previousWater: widget.recipe.water,
               scaled: scaled,
               water: _waterLabel(texts, scaled.water),
               // Край шкалы — у той кофемолки, чьими кликами написан помол:
@@ -1222,7 +1263,7 @@ class _BrewPageState extends ConsumerState<BrewPage>
     // будут по новому числу, а сверять — со старой привычкой. У аэропресса,
     // эспрессо и прочих помол прежний (нового деления нет) — и «было 42»
     // под теми же 42 кликами только путало бы.
-    final was = scaled?.baseGrindStep;
+    final was = scaled == null ? null : _openedGrindStep(texts);
     final now = scaled?.grindStep;
     if (scaled == null ||
         was == null ||
@@ -1433,12 +1474,14 @@ enum _StripItem { dose, grind, water, temperature }
 /// экране, а не тревога. Предупреждения — тихими строками со значком.
 class _ScaledBar extends StatelessWidget {
   const _ScaledBar({
+    required this.previousWater,
     required this.scaled,
     required this.water,
     required this.grinderName,
     required this.onUndo,
   });
 
+  final int previousWater;
   final ScaledRecipe scaled;
 
   /// Выбранная вода с единицей: «500 мл», у эспрессо «72 г».
@@ -1490,8 +1533,7 @@ class _ScaledBar extends StatelessWidget {
                         TextSpan(text: head.substring(at + water.length)),
                       ],
                       TextSpan(
-                        text:
-                            ' · ${texts.brewScaledWas('${scaled.baseWater}')}',
+                        text: ' · ${texts.brewScaledWas('$previousWater')}',
                       ),
                     ],
                   ),

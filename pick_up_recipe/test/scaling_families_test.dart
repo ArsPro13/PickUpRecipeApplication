@@ -7,6 +7,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/models/recipe_data_model.dart';
+import 'package:pick_up_recipe/src/features/recipes/domain/scaling/recipe_scale_basis.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/scaling/recipe_scaler.dart';
 import 'package:pick_up_recipe/src/features/recipes/domain/scaling/scaling_profile.dart';
 
@@ -71,6 +72,97 @@ void main() {
     // В камере — вода и кофе не больше её объёма.
     final chamber = steps.first.water + 0.8 * scaled.dose;
     expect(chamber, lessThanOrEqualTo(280));
+  });
+
+  test('авторская доливка после отжима объединяется с добавочной', () {
+    final recipe = copyRecipe(base['aeropress']!);
+    final dilute = copyRecipe(recipe).steps.first
+      ..stepType = 'dilute'
+      ..stepKey = 'finish-cup'
+      ..instruction = 'Долить в чашку'
+      ..water = 40
+      ..tip = 'Лейте медленно';
+    recipe.steps.insert(recipe.steps.length - 1, dilute);
+    recipe.water += dilute.water;
+    final profile = ScalingProfile.builtIn('aeropress')!;
+    final scaled = scaleRecipe(base: recipe, water: 500, profile: profile);
+    final dilution =
+        scaled.recipe.steps.where((s) => s.stepType == 'dilute').single;
+    expect(dilution.tip, dilute.tip);
+    expect(dilution.water, greaterThan(80));
+    expect(dilution.water, scaled.bypassWater);
+    expect(
+        scaled.warnings
+            .firstWhere((w) => w.kind == ScaleWarningKind.bypass)
+            .water,
+        dilution.water);
+    expect(dilution.water + scaled.recipe.steps.first.water, 500);
+    expect(scaled.recipe.steps.first.water + scaled.dose * 0.8,
+        lessThanOrEqualTo(280.5));
+
+    final smaller =
+        scaleRecipe(base: scaled.recipe, water: 200, profile: profile);
+    expect(smaller.recipe.steps.first.water, 168);
+    expect(smaller.bypassWater, 32);
+  });
+
+  test('старая цепочка заходов восстанавливается по истории рецепта', () {
+    final original = base['espresso']!;
+    RecipeData replay(RecipeData recipe, int water) => scaleRecipe(
+          base: recipe,
+          water: water,
+          profile: ScalingProfile.builtIn('espresso')!,
+        ).recipe;
+    final twice = replay(original, 72)
+      ..id = 2
+      ..packId = 7
+      ..scaleBasis = null;
+    final four = replay(twice, 144)
+      ..id = 3
+      ..title = 'На четверых'
+      ..scaleBasis = null;
+    final source = recoverScaleSource(four, [original, twice], replay);
+    expect(source.water, 36);
+    expect(source.steps.length, original.steps.length);
+    expect(source.id, four.id);
+    expect(source.title, four.title);
+    four.steps.first.tip = 'Новая подсказка';
+    expect(recoverScaleSource(four, [original, twice], replay), same(four));
+  });
+
+  test('старая цепочка с двумя доливками сворачивается до исходного аэропресса',
+      () {
+    final original = base['aeropress']!;
+    final profile = ScalingProfile.builtIn('aeropress')!;
+    RecipeData old(RecipeData recipe, int water) => scaleRecipe(
+          base: recipe,
+          water: water,
+          profile: profile,
+          replayLegacyDilution: true,
+        ).recipe
+          ..scaleBasis = null;
+    final first = old(original, 330)
+      ..id = 2
+      ..packId = 7;
+    final second = old(first, 400)..id = 3;
+    expect(second.steps.where((s) => s.stepType == 'dilute'), hasLength(2));
+    final recovered = recoverScaleSource(second, [original, first], old);
+    expect(recovered.water, original.water);
+    final next = scaleRecipe(base: recovered, water: 420, profile: profile);
+    expect(
+        next.recipe.steps.where((s) => s.stepType == 'dilute'), hasLength(1));
+  });
+
+  test('ручная правка шагов задаёт новую основу', () {
+    final scaled = scale('french_press', 750).recipe;
+    final edited = copyRecipe(scaled)..load = 48.5;
+    edited.steps.last.warning = 'Снять фильтр';
+    final profile = ScalingProfile.builtIn('french_press')!;
+    final larger = scaleRecipe(base: edited, water: 1000, profile: profile);
+    final restored =
+        scaleRecipe(base: larger.recipe, water: 750, profile: profile);
+    expect(restored.recipe.load, 48.5);
+    expect(restored.recipe.steps.last.warning, 'Снять фильтр');
   });
 
   test('аэропресс со льдом доливают холодной', () {
