@@ -65,6 +65,7 @@ import '../features/recipes/domain/scaling/scaling_profile.dart';
 import '../general_widgets/app_bottom_nav.dart';
 import '../general_widgets/app_icon.dart';
 import '../general_widgets/grinder_button.dart';
+import '../general_widgets/recipe_preparation_guide.dart';
 import '../general_widgets/app_kit.dart';
 import '../general_widgets/app_layout.dart';
 import '../general_widgets/brew_abort_dialog.dart';
@@ -1142,6 +1143,12 @@ class _BrewPageState extends ConsumerState<BrewPage>
           ),
           Expanded(
             child: _StepList(
+              preparationDevice: !_engine.isStarted &&
+                      widget.recipe.packId != 0 &&
+                      !steps.any((s) => s.id.startsWith('prep-')) &&
+                      _profile != null
+                  ? widget.recipe.device
+                  : null,
               controller: _steps,
               steps: steps,
               snapshot: _snapshot,
@@ -1255,7 +1262,9 @@ class _BrewPageState extends ConsumerState<BrewPage>
           '${texts.unitGrams(formatAmount(scaled.dosePerRun))}';
       params = params.copyWith(
         dose: dose,
-        prepValue: [dose, params.grind].whereType<String>().join(' · '),
+        prepValue: params.hasPrep
+            ? [dose, params.grind].whereType<String>().join(' · ')
+            : null,
       );
     }
 
@@ -2215,6 +2224,7 @@ class _FrameProgressPainter extends CustomPainter {
 /// Список шагов под неподвижной рамкой.
 class _StepList extends StatelessWidget {
   const _StepList({
+    this.preparationDevice,
     required this.controller,
     required this.steps,
     required this.snapshot,
@@ -2222,6 +2232,7 @@ class _StepList extends StatelessWidget {
     this.stepTypes,
   });
 
+  final String? preparationDevice;
   final ScrollController controller;
   final List<BrewStep> steps;
   final BrewSnapshot snapshot;
@@ -2263,6 +2274,8 @@ class _StepList extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (index == 0 && preparationDevice != null)
+                RecipePreparationGuide(device: preparationDevice!),
               // Заголовок фазы ставится только на её первом шаге, и только
               // если фаз в рецепте больше одной: у трёхшагового дрип-пакета
               // разделители были бы длиннее самих шагов.
@@ -2599,6 +2612,7 @@ String brewStepHint(BrewStep step, StepTypeReference? reference) {
 }
 
 String brewPhaseOf(AppLocalizations texts, BrewStep step) {
+  if (step.id.startsWith('prep-')) return texts.brewPhasePrep;
   return switch (step.type) {
     BrewStepType.grind || BrewStepType.addIce => texts.brewPhasePrep,
     BrewStepType.serve ||
@@ -2812,7 +2826,8 @@ class BrewParams {
           recipeGrindStep: recipe.grindStep,
           texts: texts,
         );
-    final grindValue = reading.isEmpty ? null : reading.label;
+    final prepacked = recipe.device == 'drip_bag' || recipe.device == 'capsule';
+    final grindValue = prepacked || reading.isEmpty ? null : reading.label;
 
     // У эспрессо-семейства вода — вес напитка в чашке, и «мл» тут врали бы
     // дважды: и единицей, и смыслом (water_meaning = in_cup).
@@ -2830,7 +2845,9 @@ class BrewParams {
       grind: grindValue,
       water: water,
       temperature: temperature,
-      prepValue: _join([dose, grindValue]),
+      prepValue: prepacked || recipe.steps.any((s) => s.stepType == 'grind')
+          ? null
+          : _join([dose, grindValue]),
       prepHint: reading.hint,
     );
   }

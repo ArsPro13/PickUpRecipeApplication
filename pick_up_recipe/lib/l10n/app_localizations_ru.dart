@@ -1515,6 +1515,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get brewTipCollapse => 'Свернуть подсказку';
 
   @override
+  String get brewMethodPreparation => 'Подготовка по базовому рецепту';
+
+  @override
+  String get brewNoMethodPreparation =>
+      'Для этого метода подготовка не указана.';
+
+  @override
+  String brewPrepAfter(String step) {
+    return 'После шага «$step»';
+  }
+
+  @override
   String get brewPhasePrep => 'подготовка';
 
   @override

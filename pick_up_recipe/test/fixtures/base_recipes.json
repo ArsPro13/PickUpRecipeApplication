@@ -12,39 +12,52 @@
    "grind_descriptor": "coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Поместить фильтр с кофе в ёмкость",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить водой комнатной температуры",
      "water": 600,
      "time": 90,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать до полного смачивания",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание в холодильнике",
      "water": 0,
      "time": 43200,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "remove_filter",
      "label": "Достать фильтр с гущей",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить концентрат",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -62,32 +75,44 @@
    "grind_descriptor": "medium_coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить фильтр и засыпать кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду в верхнюю колбу",
      "water": 540,
      "time": 120,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Настроить капли: 40-50 в минуту",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Капельная экстракция",
      "water": 0,
      "time": 17400,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 300,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -105,39 +130,60 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить фильтр и закрепить крышку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 200,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "press",
      "label": "Отжим",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -155,39 +201,60 @@
    "grind_descriptor": "coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Закрыть слив и уложить влажный фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе в заварочную ёмкость",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить водой комнатной температуры",
      "water": 1000,
      "time": 90,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать до полного смачивания",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание в холодильнике",
      "water": 0,
      "time": 43200,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
-     "type": "remove_filter",
-     "label": "Достать фильтр с гущей",
+     "type": "custom",
+     "label": "Вынуть пробку и слить концентрат",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить концентрат",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -205,46 +272,68 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "close_valve",
      "label": "Закрыть клапан",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
     },
     {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Долить до полного",
      "water": 200,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "open_valve",
      "label": "Открыть клапан",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -262,53 +351,76 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "close_valve",
      "label": "Клапан закрыт: держи вне чашки",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
     },
     {
      "type": "pour",
      "label": "Залить воду",
      "water": 280,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 120,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "open_valve",
      "label": "Поставить на чашку",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -326,46 +438,60 @@
    "grind_descriptor": "coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 480,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 210,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Снять корку",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Дать гуще осесть",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "press",
      "label": "Опустить поршень",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -383,46 +509,60 @@
    "grind_descriptor": "extra_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить холодной водой",
      "water": 100,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать до однородности",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Греть до подъёма пены",
      "water": 0,
      "time": 180,
-     "until_user": true
+     "until_user": true,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня, дать осесть",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Второй подъём пены",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить по чашкам",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -440,46 +580,68 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Закрепить фильтр в верхней колбе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "pour",
      "label": "Залить воду в нижнюю колбу",
      "water": 310,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Ждать подъёма воды наверх",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе в поднявшуюся воду",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
     },
     {
      "type": "stir",
      "label": "Размешать после засыпки",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Экстракция",
      "water": 0,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "remove_filter",
      "label": "Снять с огня, вода уходит вниз",
      "water": 0,
      "time": 25,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -497,39 +659,52 @@
    "grind_descriptor": "coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 500,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 270,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "remove_filter",
      "label": "Вынуть фильтр",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -554,39 +729,52 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Засыпать кофе в сетчатую корзину",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Смочить кофе",
      "water": 60,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Долить до метки",
      "water": 390,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание под крышкой",
      "water": 0,
      "time": 210,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "remove_filter",
      "label": "Вынуть корзину",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить сразу",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -604,46 +792,60 @@
    "grind_descriptor": "coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 480,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 240,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Снять корку",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Дать гуще осесть",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "press",
      "label": "Опустить поршень",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -661,53 +863,67 @@
    "grind_descriptor": "medium",
    "steps": [
     {
-     "type": "close_valve",
-     "label": "Клапан закрыт: держи вне чашки",
+     "type": "custom",
+     "label": "Установить фильтр и поставить прибор на колбу",
      "water": 0,
      "time": 5,
      "until_user": false
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в камеру",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
     },
     {
      "type": "pour",
      "label": "Залить воду",
      "water": 280,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 120,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
-     "type": "open_valve",
-     "label": "Поставить на чашку",
+     "type": "custom",
+     "label": "Включить вакуумную фильтрацию",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -725,46 +941,60 @@
    "grind_descriptor": "medium_coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Разложить молотый кофе по чашкам",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 200,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 210,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Снять корку",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Дать гуще осесть",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "press",
      "label": "Опустить поршень",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -782,46 +1012,60 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить холодной водой",
      "water": 90,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать до однородности",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Греть до подъёма пены",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня, дать осесть",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Второй подъём пены",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить по чашкам",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -839,39 +1083,60 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 105,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 65,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -896,39 +1161,52 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 60,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 190,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 250,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 90,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -946,60 +1224,84 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый импульс",
      "water": 80,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй импульс",
      "water": 90,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "pour",
      "label": "Третий импульс",
      "water": 90,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 55,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s8"
     }
    ]
   }
@@ -1017,53 +1319,76 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "swirl",
      "label": "Взболтать воронку",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 95,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 50,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1081,53 +1406,76 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 60,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "swirl",
      "label": "Взболтать воронку",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 140,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 25,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1145,32 +1493,44 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "grind",
      "label": "Смолоть и разровнять в корзине",
      "water": 0,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Запустить пролив",
      "water": 1020,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пролив",
      "water": 0,
      "time": 195,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -1188,39 +1548,52 @@
    "grind_descriptor": "medium_coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Засыпать кофе в фин",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Смочить кофе",
      "water": 40,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "wait",
      "label": "Предсмачивание",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Долить доверху",
      "water": 100,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Капельный пролив",
      "water": 0,
      "time": 200,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -1238,25 +1611,36 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Раскрыть и закрепить дрип-пакет",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-bag"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 30,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Долить до полного",
      "water": 120,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 80,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     }
    ]
   }
@@ -1275,38 +1659,59 @@
    "steps": [
     {
      "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
+     "type": "custom",
      "label": "Сделать лунку в шапке",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "bloom",
      "label": "Каплями в центр",
      "water": 50,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Расширять круг",
      "water": 100,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Долить до полного",
      "water": 100,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -1324,46 +1729,68 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 130,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 120,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 65,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1381,39 +1808,60 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 95,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 65,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -1438,39 +1886,60 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Смочить фильтр на вставке",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 105,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 25,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1489,52 +1958,75 @@
    "steps": [
     {
      "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
+     "type": "custom",
      "label": "Разровнять слой",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 55,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 115,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 110,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1552,53 +2044,76 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Порция 2",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Порция 3",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Порция 4",
      "water": 50,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Порция 5",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "pour",
      "label": "Порция 6",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1616,53 +2131,76 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "close_valve",
      "label": "Закрыть кран",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
     },
     {
      "type": "pour",
      "label": "Первый пролив, 80 °C",
      "water": 50,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "open_valve",
      "label": "Открыть кран",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив, 95 °C",
      "water": 100,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "close_valve",
      "label": "Закрыть кран",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "pour",
      "label": "Третий пролив, 80 °C",
      "water": 70,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "open_valve",
      "label": "Открыть и слить",
      "water": 0,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1680,46 +2218,68 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 48,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 112,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1744,46 +2304,68 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Вложить и промыть бумажный фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 55,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 130,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 115,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 50,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -1808,39 +2390,52 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 120,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 110,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1858,46 +2453,68 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 105,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 55,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1915,46 +2532,68 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 55,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 80,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Третий пролив",
      "water": 65,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Четвёртый пролив",
      "water": 70,
      "time": 25,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -1972,32 +2611,52 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 50,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "До 200 г",
      "water": 150,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "До 350 г",
      "water": 150,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2015,46 +2674,68 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Уложить бумажный диск на дно",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание 3:1",
      "water": 60,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 170,
      "time": 50,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 170,
      "time": 45,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 90,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -2072,46 +2753,68 @@
    "grind_descriptor": "medium_coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Уложить бумажный диск на дно",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "close_valve",
      "label": "Прикрыть клапан",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 60,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Залить остаток",
      "water": 280,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание в столбе",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "open_valve",
      "label": "Открыть клапан",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 75,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -2129,46 +2832,68 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание без сита",
      "water": 55,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Взять сито",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив через сито",
      "water": 130,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив через сито",
      "water": 115,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 50,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -2236,46 +2961,60 @@
    "grind_descriptor": "medium_coarse",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить металлический фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
      "type": "grind",
      "label": "Смолоть встроенной мельницей",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 40,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 140,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 120,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 55,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     }
    ]
   }
@@ -2301,45 +3040,59 @@
     },
     {
      "type": "custom",
+     "label": "Засыпать кофе в фарфоровое сито",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
+     "type": "custom",
      "label": "Разровнять слой встряхиванием",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Первый пролив в рассекатель",
      "water": 120,
      "time": 35,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 25,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "pour",
      "label": "Долить остаток",
      "water": 230,
      "time": 40,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 90,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "remove_filter",
      "label": "Снять оба сита",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -2357,60 +3110,84 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 48,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый импульс",
      "water": 77,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй импульс",
      "water": 87,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "pour",
      "label": "Третий импульс",
      "water": 88,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 55,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s8"
     }
    ]
   }
@@ -2428,39 +3205,60 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить и промыть фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 45,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 105,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 100,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 65,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -2478,39 +3276,60 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Промыть тканевый фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать кофе и разровнять слой",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "bloom",
      "label": "Предсмачивание",
      "water": 54,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "pour",
      "label": "Первый пролив",
      "water": 126,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Пауза",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "pour",
      "label": "Второй пролив",
      "water": 120,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "wait",
      "label": "Ждём пролива",
      "water": 0,
      "time": 65,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -2528,39 +3347,60 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить фильтр и закрепить крышку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 210,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "press",
      "label": "Отжим",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -2585,46 +3425,68 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Засыпать молотый кофе в камеру",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 220,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
+    },
+    {
+     "type": "custom",
+     "label": "Смочить фильтр и закрепить крышку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
     },
     {
      "type": "flip",
      "label": "Перевернуть на чашку",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     },
     {
      "type": "press",
      "label": "Отжим",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s6"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s7"
     }
    ]
   }
@@ -2656,25 +3518,36 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Установить фильтр и собрать кофеварку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-assemble"
+    },
+    {
      "type": "wait",
      "label": "Греть до первых струек",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня на бульканье",
      "water": 0,
      "time": 30,
-     "until_user": true
+     "until_user": true,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -2699,25 +3572,36 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Установить корзину с молотым кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "wait",
      "label": "Довести до цикла",
      "water": 0,
      "time": 120,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Циркуляция",
      "water": 0,
      "time": 300,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Снять с огня и разлить",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2735,32 +3619,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2778,39 +3674,52 @@
    "grind_descriptor": "medium",
    "steps": [
     {
+     "type": "custom",
+     "label": "Заполнить отсек кофе и закрепить фильтр",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 300,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
-     "type": "stir",
-     "label": "Размешать",
+     "type": "custom",
+     "label": "Смочить кофе первым нажатием",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "press",
      "label": "Отжим",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -2828,32 +3737,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2871,32 +3792,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 42,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2914,32 +3847,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -2957,32 +3902,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3000,32 +3957,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 50,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3043,32 +4012,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 30,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3086,32 +4067,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
-     "label": "Разровнять и утрамбовать",
+     "label": "Разровнять кофе и закрыть корзину",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3129,32 +4122,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3172,15 +4177,15 @@
    "grind_descriptor": "fine",
    "steps": [
     {
-     "type": "grind",
-     "label": "Смолоть в корзину",
+     "type": "custom",
+     "label": "Наполнить резервуар и включить машину",
      "water": 0,
      "time": 20,
      "until_user": false
     },
     {
      "type": "custom",
-     "label": "Разровнять и утрамбовать",
+     "label": "Вставить капсулу и подставить чашку",
      "water": 0,
      "time": 15,
      "until_user": false
@@ -3215,32 +4220,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 45,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3258,32 +4275,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 16,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3301,32 +4330,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 40,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3344,32 +4385,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 45,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3387,32 +4440,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 35,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3430,32 +4495,44 @@
    "grind_descriptor": "fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Подготовить чистую корзину для кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-basket"
+    },
+    {
      "type": "grind",
      "label": "Смолоть в корзину",
      "water": 0,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "custom",
      "label": "Разровнять и утрамбовать",
      "water": 0,
      "time": 15,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "pour",
      "label": "Пролив",
      "water": 36,
      "time": 27,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 5,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     }
    ]
   }
@@ -3473,39 +4550,52 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Наполнить и закрыть сетчатую корзину",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 200,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
-     "type": "stir",
-     "label": "Размешать",
+     "type": "custom",
+     "label": "Опустить закрытую корзину в воду",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
-     "type": "press",
-     "label": "Отжим",
+     "type": "custom",
+     "label": "Вращать кольцо до выхода камеры",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -3523,39 +4613,60 @@
    "grind_descriptor": "medium_fine",
    "steps": [
     {
+     "type": "custom",
+     "label": "Установить фильтр и насадку Prismo",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-filter"
+    },
+    {
+     "type": "custom",
+     "label": "Засыпать отмеренную порцию кофе",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-coffee"
+    },
+    {
      "type": "pour",
      "label": "Залить воду",
      "water": 120,
      "time": 20,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s1"
     },
     {
      "type": "stir",
      "label": "Размешать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s2"
     },
     {
      "type": "wait",
      "label": "Настаивание",
      "water": 0,
      "time": 60,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "press",
      "label": "Отжим",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Подавать",
      "water": 0,
      "time": 10,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -3587,25 +4698,36 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Установить фильтр и собрать кофеварку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-assemble"
+    },
+    {
      "type": "wait",
      "label": "Греть до первых струек",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня на бульканье",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -3637,25 +4759,36 @@
      "until_user": false
     },
     {
+     "type": "custom",
+     "label": "Установить фильтр и собрать кофеварку",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-assemble"
+    },
+    {
      "type": "wait",
      "label": "Греть до первых струек",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня на бульканье",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }
@@ -3674,38 +4807,49 @@
    "steps": [
     {
      "type": "grind",
-     "label": "Смолоть и засыпать в фильтр",
+     "label": "Смолоть кофе в корзину и утрамбовать",
      "water": 0,
      "time": 40,
      "until_user": false
     },
     {
      "type": "pour",
-     "label": "Залить воду в нижнюю часть",
+     "label": "Заполнить бойлер до отметки",
      "water": 60,
      "time": 20,
      "until_user": false
+    },
+    {
+     "type": "custom",
+     "label": "Собрать кофеварку перед нагревом",
+     "water": 0,
+     "time": 0,
+     "until_user": true,
+     "step_key": "prep-assemble"
     },
     {
      "type": "wait",
      "label": "Греть до первых струек",
      "water": 0,
      "time": 180,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s3"
     },
     {
      "type": "wait",
      "label": "Снять с огня на бульканье",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s4"
     },
     {
      "type": "serve",
      "label": "Разлить",
      "water": 0,
      "time": 30,
-     "until_user": false
+     "until_user": false,
+     "step_key": "s5"
     }
    ]
   }

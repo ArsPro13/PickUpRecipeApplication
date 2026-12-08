@@ -41,17 +41,19 @@ void main() {
     expect(scaled.dose, 36);
     expect(scaled.dosePerRun, 18);
     expect(labels(scaled.recipe), [
+      '1/2 · Подготовить чистую корзину для кофе',
       '1/2 · Смолоть в корзину',
       '1/2 · Разровнять и утрамбовать',
       '1/2 · Пролив',
       '1/2 · Подавать',
+      '2/2 · Подготовить чистую корзину для кофе',
       '2/2 · Смолоть в корзину',
       '2/2 · Разровнять и утрамбовать',
       '2/2 · Пролив',
       '2/2 · Подавать',
     ]);
     expect([for (final step in scaled.recipe.steps) step.water],
-        [0, 0, 36, 0, 0, 0, 36, 0]);
+        [0, 0, 0, 36, 0, 0, 0, 0, 36, 0]);
   });
 
   test('аэропресс ×2 — концентрат в камере и доливка горячей', () {
@@ -70,18 +72,21 @@ void main() {
     expect(steps[press + 1].instruction, 'Долейте горячую воду');
     expect(steps[press + 1].water, scaled.bypassWater);
     // В камере — вода и кофе не больше её объёма.
-    final chamber = steps.first.water + 0.8 * scaled.dose;
+    final chamber =
+        steps.firstWhere((s) => s.stepType == 'pour').water + 0.8 * scaled.dose;
     expect(chamber, lessThanOrEqualTo(280));
   });
 
   test('авторская доливка после отжима объединяется с добавочной', () {
     final recipe = copyRecipe(base['aeropress']!);
-    final dilute = copyRecipe(recipe).steps.first
-      ..stepType = 'dilute'
-      ..stepKey = 'finish-cup'
-      ..instruction = 'Долить в чашку'
-      ..water = 40
-      ..tip = 'Лейте медленно';
+    final dilute =
+        copyRecipe(recipe).steps.firstWhere((s) => s.stepType == 'pour')
+          ..stepType = 'dilute'
+          ..stepKey = 'finish-cup'
+          ..untilUser = false
+          ..instruction = 'Долить в чашку'
+          ..water = 40
+          ..tip = 'Лейте медленно';
     recipe.steps.insert(recipe.steps.length - 1, dilute);
     recipe.water += dilute.water;
     final profile = ScalingProfile.builtIn('aeropress')!;
@@ -96,14 +101,43 @@ void main() {
             .firstWhere((w) => w.kind == ScaleWarningKind.bypass)
             .water,
         dilution.water);
-    expect(dilution.water + scaled.recipe.steps.first.water, 500);
-    expect(scaled.recipe.steps.first.water + scaled.dose * 0.8,
+    expect(
+        dilution.water +
+            scaled.recipe.steps.firstWhere((s) => s.stepType == 'pour').water,
+        500);
+    expect(
+        scaled.recipe.steps.firstWhere((s) => s.stepType == 'pour').water +
+            scaled.dose * 0.8,
         lessThanOrEqualTo(280.5));
 
     final smaller =
         scaleRecipe(base: scaled.recipe, water: 200, profile: profile);
-    expect(smaller.recipe.steps.first.water, 168);
+    expect(smaller.recipe.steps.firstWhere((s) => s.stepType == 'pour').water,
+        168);
     expect(smaller.bypassWater, 32);
+  });
+
+  test('новая подготовка каталога совместима со старой сохранённой порцией',
+      () {
+    final catalog = base['espresso']!;
+    final original = copyRecipe(catalog)
+      ..steps.removeWhere((s) => s.stepKey.startsWith('prep-'));
+    for (var i = 0; i < original.steps.length; i++) {
+      original.steps[i].seqNum = catalog.steps.first.seqNum + i;
+    }
+    RecipeData replay(RecipeData recipe, int water) => scaleRecipe(
+          base: recipe,
+          water: water,
+          profile: ScalingProfile.builtIn('espresso')!,
+        ).recipe;
+    final saved = replay(original, original.water * 2)
+      ..id = 32
+      ..packId = 7
+      ..scaleBasis = null;
+    final recovered = recoverScaleSource(saved, [catalog], replay);
+    expect(recovered.water, original.water);
+    expect(recovered.steps.map((s) => s.toJson()),
+        original.steps.map((s) => s.toJson()));
   });
 
   test('старая цепочка заходов восстанавливается по истории рецепта', () {
@@ -192,11 +226,12 @@ void main() {
 
   test('турка ×2 — до пенки греется вдвое дольше, остальное то же', () {
     final scaled = scale('cezve', 200);
-    final heat = scaled.recipe.steps.firstWhere((step) => step.untilUser);
+    final heat = scaled.recipe.steps
+        .firstWhere((step) => step.untilUser && step.time > 0);
     expect(heat.time, 360);
     expect(
-      [for (final step in scaled.recipe.steps.skip(3)) step.time],
-      [for (final step in base['cezve']!.steps.skip(3)) step.time],
+      [for (final step in scaled.recipe.steps.skip(4)) step.time],
+      [for (final step in base['cezve']!.steps.skip(4)) step.time],
     );
   });
 
@@ -221,16 +256,23 @@ void main() {
   test('дрип-пакеты ×3 — заливают по очереди, ждут вместе', () {
     final scaled = scale('drip_bag', 450);
     expect(scaled.runs, 3);
-    expect(labels(scaled.recipe),
-        ['Предсмачивание ×3', 'Долить до полного ×3', 'Ждём пролива']);
-    expect([for (final step in scaled.recipe.steps) step.time], [90, 120, 80]);
+    expect(labels(scaled.recipe), [
+      'Раскрыть и закрепить дрип-пакет ×3',
+      'Предсмачивание ×3',
+      'Долить до полного ×3',
+      'Ждём пролива'
+    ]);
+    expect(
+        [for (final step in scaled.recipe.steps) step.time], [0, 90, 120, 80]);
   });
 
   test('сифон ×1,5 — нагрев нижней колбы растёт, контакт тот же', () {
     final scaled = scale('siphon', 465);
     final steps = scaled.recipe.steps;
-    expect(steps[1].time, 60, reason: 'подъём воды: 40 с × 1,5');
-    expect(steps[3].time, 45, reason: 'экстракция наверху та же');
+    expect(steps.firstWhere((s) => s.stepType == 'wait').time, 60,
+        reason: 'подъём воды: 40 с × 1,5');
+    expect(steps.firstWhere((s) => s.instruction == 'Экстракция').time, 45,
+        reason: 'экстракция наверху та же');
   });
 
   // Владелец 04.11.2026: «исследуй, в каких методах заваривания существуют
@@ -293,7 +335,7 @@ void main() {
       expect(scaled.potSize, '6');
       expect(scaled.dose, 31.8);
       expect(scaled.runs, 1);
-      final heat = scaled.recipe.steps[2];
+      final heat = scaled.recipe.steps.firstWhere((s) => s.stepType == 'wait');
       expect(heat.instruction, 'Греть до первых струек');
       expect(heat.time, 255, reason: '180 с × √2');
     });

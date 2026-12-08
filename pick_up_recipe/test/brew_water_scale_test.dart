@@ -97,6 +97,12 @@ class _NoGrinder implements GrinderService {
 
 /// Сервер рецептов: запоминает версии, которые экран просил сохранить.
 class _Recipes extends RecipeService {
+  _Recipes({this.reference});
+  final RecipeData? reference;
+
+  @override
+  Future<RecipeData?> getBaseRecipe(String device) async => reference;
+
   final evolved = <RecipeData>[];
 
   @override
@@ -312,6 +318,23 @@ void main() {
     await tester.tap(find.text('Готово'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('у сохранённого рецепта открывается подготовка его метода',
+      (tester) async {
+    final recipe = moziana();
+    final reference = copyRecipe(recipe)..packId = 0;
+    reference.steps.insert(
+      0,
+      _step(0, 'custom', 'Установить и промыть фильтр', time: 0)
+        ..stepKey = 'prep-filter'
+        ..untilUser = true,
+    );
+    await pumpBrew(tester, recipe, recipes: _Recipes(reference: reference));
+    await tester.tap(find.text('Подготовка по базовому рецепту'));
+    await tester.pumpAndSettle();
+    expect(find.text('Установить и промыть фильтр'), findsOneWidget);
+    expect(recipe.steps.first.stepType, 'bloom');
+  });
 
   group('объём воды', () {
     testWidgets('нажатие на воду открывает шторку с барабаном', (tester) async {

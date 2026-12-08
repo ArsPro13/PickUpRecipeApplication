@@ -2542,6 +2542,24 @@ abstract class AppLocalizations {
   /// **'Свернуть подсказку'**
   String get brewTipCollapse;
 
+  /// No description provided for @brewMethodPreparation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подготовка по базовому рецепту'**
+  String get brewMethodPreparation;
+
+  /// No description provided for @brewNoMethodPreparation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для этого метода подготовка не указана.'**
+  String get brewNoMethodPreparation;
+
+  /// No description provided for @brewPrepAfter.
+  ///
+  /// In ru, this message translates to:
+  /// **'После шага «{step}»'**
+  String brewPrepAfter(String step);
+
   /// Заваривание: заголовок первой фазы в списке шагов — смолоть, налить лёд.
   ///
   /// In ru, this message translates to:

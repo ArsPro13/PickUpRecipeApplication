@@ -830,6 +830,9 @@
 
   "brewTipCollapse": "Collapse the tip",
 
+  "brewMethodPreparation": "Preparation in the base recipe",
+  "brewNoMethodPreparation": "No preparation is listed for this method.",
+  "brewPrepAfter": "After “{step}”",
   "brewPhasePrep": "preparation",
 
   "brewPhaseBrewing": "brewing",

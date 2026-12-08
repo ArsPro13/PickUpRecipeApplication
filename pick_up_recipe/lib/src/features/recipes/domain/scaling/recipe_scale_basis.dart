@@ -93,8 +93,20 @@ RecipeData recoverScaleSource(
           (candidate.packId != target.packId || candidate.id >= target.id)) {
         continue;
       }
-      if (scaleSignature(replay(candidate, target.water)) == signature) {
-        match = candidate;
+      // Версии до появления подготовки рассчитывались из того же каталога,
+      // но без шагов prep-*. Убираем их только для проверяемого повтора.
+      var previous = candidate;
+      if (candidate.packId == 0 &&
+          candidate.steps.any((s) => s.stepKey.startsWith('prep-')) &&
+          !target.steps.any((s) => s.stepKey.startsWith('prep-'))) {
+        previous = copyRecipe(candidate)
+          ..steps.removeWhere((s) => s.stepKey.startsWith('prep-'));
+        for (var i = 0; i < previous.steps.length; i++) {
+          previous.steps[i].seqNum = candidate.steps.first.seqNum + i;
+        }
+      }
+      if (scaleSignature(replay(previous, target.water)) == signature) {
+        match = previous;
         break;
       }
     }

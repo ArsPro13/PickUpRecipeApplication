@@ -2349,6 +2349,16 @@
     "description": "Заваривание: тот же шеврон у раскрытой подсказки шага."
   },
 
+  "brewMethodPreparation": "Подготовка по базовому рецепту",
+  "brewNoMethodPreparation": "Для этого метода подготовка не указана.",
+  "brewPrepAfter": "После шага «{step}»",
+  "@brewPrepAfter": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
   "brewPhasePrep": "подготовка",
   "@brewPhasePrep": {
     "description": "Заваривание: заголовок первой фазы в списке шагов — смолоть, налить лёд."

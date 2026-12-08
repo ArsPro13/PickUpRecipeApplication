@@ -68,7 +68,7 @@ RecipeData _recipeOf(String slug, Map<String, dynamic> json) {
           time: steps[i]['time'] as int,
           id: i + 1,
           stepType: steps[i]['type'] as String,
-          stepKey: 's${i + 1}',
+          stepKey: steps[i]['step_key'] as String? ?? 's${i + 1}',
           tip: '',
           isOptional: false,
           untilUser: steps[i]['until_user'] as bool,

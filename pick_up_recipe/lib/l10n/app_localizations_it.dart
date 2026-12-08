@@ -1498,6 +1498,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brewTipCollapse => 'Comprimi il suggerimento';
 
   @override
+  String get brewMethodPreparation => 'Preparazione nella ricetta base';
+
+  @override
+  String get brewNoMethodPreparation =>
+      'Nessuna preparazione indicata per questo metodo.';
+
+  @override
+  String brewPrepAfter(String step) {
+    return 'Dopo «$step»';
+  }
+
+  @override
   String get brewPhasePrep => 'preparazione';
 
   @override

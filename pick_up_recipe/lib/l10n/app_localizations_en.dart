@@ -1491,6 +1491,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brewTipCollapse => 'Collapse the tip';
 
   @override
+  String get brewMethodPreparation => 'Preparation in the base recipe';
+
+  @override
+  String get brewNoMethodPreparation =>
+      'No preparation is listed for this method.';
+
+  @override
+  String brewPrepAfter(String step) {
+    return 'After “$step”';
+  }
+
+  @override
   String get brewPhasePrep => 'preparation';
 
   @override
